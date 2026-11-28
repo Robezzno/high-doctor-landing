@@ -112,9 +112,21 @@ organismos oficiales y páginas de la propia web. Las URL van limpias, sin
 npm run noticias -- lista
 ```
 
-Muestra las últimas 10 noticias (fecha, categoría, ángulo, tema, titular), el
-recuento por categoría y por ángulo, y un bloque **QUÉ TOCA AHORA** con lo que
-está prohibido y lo que se recomienda. También lista todas las fuentes ya usadas.
+Primero se pone al día con GitHub (`git pull --ff-only`) y su **primera línea,
+`AHORA: …`, dice qué hacer en este momento** (nada si hoy ya hay noticia,
+publicar la que tienes a medias, o buscar una nueva). Después muestra las
+últimas 10 noticias (fecha, categoría, ángulo, tema, titular), el recuento por
+categoría y por ángulo, y un bloque **QUÉ TOCA AHORA** con lo que está prohibido
+y lo que se recomienda. También lista todas las fuentes ya usadas.
+
+Cuando tengas una fuente candidata, compruébala **antes de escribir**:
+
+```bash
+npm run noticias -- lista --fuente "https://doi.org/10.…"
+```
+
+Si sale `AVISO FUENTE … MISMA FUENTE` o `MISMO REGISTRO`, ese estudio ya se
+publicó en una de las 6 últimas noticias: busca otro.
 
 Cada noticia declara dos campos en el frontmatter:
 
@@ -507,6 +519,14 @@ derivada), «fair use», «todos los derechos reservados» o licencia desconocid
    npm run noticias -- foto guardar "File:Precision pipetting in biology research.jpg" cbd-burning-mouth-syndrome-trial
    ```
 
+   Si el nombre lleva comillas, apóstrofos u otros signos raros, pasa en su
+   lugar **la URL de la foto** (la línea `https://commons.wikimedia.org/wiki/File:…`
+   de la lista), que no da problemas:
+
+   ```bash
+   npm run noticias -- foto guardar "https://commons.wikimedia.org/wiki/File:Precision_pipetting_in_biology_research.jpg" cbd-burning-mouth-syndrome-trial
+   ```
+
    La deja en `src/assets/news/<translationKey>.jpg`, a 1600 px, y **escribe el
    bloque `cover` / `coverAlt` / `coverCredit` listo para pegar**. Pégalo tal
    cual en las dos versiones y cambia sólo `coverAlt` (en su idioma).
@@ -576,48 +596,29 @@ npm run noticias -- foto guardar "File:<nombre>.jpg" <translationKey>
 #    src/content/news/es/<slug-en-español>.md
 #    src/content/news/en/<slug-en-inglés>.md
 
-# 6. Comprobar (tiene que acabar en «Todo correcto.»)
-npm run noticias -- comprobar
-
-# 7. Las mismas pruebas que pasa el CI (las tres tienen que acabar sin errores)
-npm run check
-npm test
-npm run build
-
-# 8. Subir SÓLO la noticia y su foto
-git add src/content/news/es/<slug-es>.md src/content/news/en/<slug-en>.md src/assets/news/<translationKey>.jpg
-git status --short            # sólo esos 3 ficheros, con «A»
-git commit -m "noticia: <titular en español>"
-git push -u github noticia/<translationKey>
-
-# 9. PR y CI
-gh pr create --base main --title "noticia: <titular en español>" --body "Fuente: <source.url>"
-gh pr checks --watch          # espera a que TODO esté en verde
-
-# 10. Fusionar (sólo con todo en verde)
-gh pr merge --squash --delete-branch
-
-# 11. Esperar al despliegue y verificar en producción
-gh run watch "$(gh run list --workflow deploy.yml --branch main --limit 1 --json databaseId --jq '.[0].databaseId')" --exit-status
-curl -s -o /dev/null -w "%{http_code}\n" https://highdoctor.foundation/noticias/<slug-es>/
-curl -s -o /dev/null -w "%{http_code}\n" https://highdoctor.foundation/en/news/<slug-en>/
-curl -s https://highdoctor.foundation/noticias/ | grep -c "<slug-es>"
-
-# 12. Dejar el repo limpio
-git checkout main
-git pull github main
+# 6. Publicar: UNA sola orden hace todo lo demás
+npm run noticias -- publicar <translationKey>
 ```
 
-Las dos primeras órdenes del paso 11 tienen que dar `200` y la tercera un número
-mayor que 0. Si no, la noticia **no está publicada**: dilo tal cual, no digas que
-está hecha.
+Esa orden comprueba (`comprobar`, `check`, `test`, `build`), hace el commit **sólo
+de los tres ficheros de la noticia**, sube la rama, abre el PR, espera al CI,
+fusiona, espera al despliegue, verifica las dos URL y el listado en producción y
+deja `main` al día (también en Gitea). **No hagas esos pasos a mano ni esperes
+con `sleep`.**
+
+Mira **la última línea** de lo que imprime:
+
+- `PUBLICADA: <url es> <url en>` → hecho. Esas son las URL que das por buenas.
+- `NO PUBLICADA: <motivo>` → la noticia **no está publicada**: dilo tal cual, no
+  digas que está hecha. El motivo dice qué arreglar; arréglalo y **repite la
+  misma orden** (retoma donde se quedó: no duplica ramas ni PR).
 
 Normas del procedimiento:
 
 - **Un PR por noticia, y sólo con esos tres ficheros.** No toques código, estilos,
   otras noticias ni documentación «de paso».
 - **Si el CI sale en rojo:** lee el error (`gh pr checks`, y `gh run view --log-failed`),
-  arréglalo en la misma rama, repite los pasos 6 a 8 y vuelve a subir. **Nunca
+  arréglalo en la misma rama y repite la orden del paso 6. **Nunca
   fusiones en rojo ni con `--admin`.** A los tres intentos fallidos, cierra el PR
   (`gh pr close --delete-branch`) y avisa.
 - **Mensajes de commit y PR:** en español, sin mencionar herramientas ni IA, sin
@@ -675,7 +676,7 @@ Para, no publiques nada y di por qué, si pasa cualquiera de estas cosas:
 - El único ángulo honrado es negativo o de riesgo.
 - El tema toca a menores, embarazo o una enfermedad grave y el estudio es flojo.
 - No hay foto digna.
-- `npm run noticias -- comprobar`, `check`, `test` o `build` fallan y no sabes
+- `npm run noticias -- publicar` falla en `comprobar`, `check`, `test` o `build` y no sabes
   arreglarlo sin tocar otra cosa que tu noticia.
 - `git status` no sale limpio al empezar, o `main` no coincide con GitHub.
 - Ya se ha publicado una noticia hoy.
@@ -689,6 +690,9 @@ Respuesta correcta en esos casos: «Hoy no publico: <motivo en una frase>».
 - Las reglas viven en `scripts/noticias-lib.mjs` (con tests en
   `scripts/noticias.test.ts`) y la orden en `scripts/noticias.mjs`. El CI de los
   PR (`.github/workflows/ci.yml`) ejecuta `npm run noticias -- comprobar --sin-red`.
+- `publicar` está en `scripts/noticias-publicar.mjs` (mismos tests, con un GitHub
+  de mentira). `npm run noticias -- publicar <translationKey> --ensayo` hace sólo
+  la parte local (comprobaciones, rama y commit) sin subir nada.
 - La comprobación es **estricta con las noticias nuevas** (ficheros que no están
   en `main`) y sólo avisa en las antiguas. `--todas` aplica lo estricto a todo.
 - Retirar una noticia publicada: `draft: true` en sus dos versiones y PR. No se

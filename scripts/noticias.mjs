@@ -2,21 +2,23 @@
 /**
  * Herramienta de noticias (docs/METODOLOGIA-NOTICIAS.md).
  *
- *   npm run noticias -- lista                          qué hay publicado y qué toca
+ *   npm run noticias -- lista [--fuente <url>] [--sin-red]  qué hago ahora, qué hay publicado y qué toca
  *   npm run noticias -- foto buscar "sleep laboratory" fotos libres en Wikimedia Commons
- *   npm run noticias -- foto guardar "File:X.jpg" <translationKey>
+ *   npm run noticias -- foto guardar "File:X.jpg" <translationKey>   (vale también la URL de la página de Commons)
  *   npm run noticias -- comprobar [--sin-red] [--base <rama>] [--todas]
+ *   npm run noticias -- publicar <translationKey> [--ensayo]  publica de un tirón (scripts/noticias-publicar.mjs)
  *
  * `comprobar` aplica las reglas estrictas a las noticias NUEVAS (las que no
  * están en la rama base, por defecto github/main u origin/main) y las básicas
  * al resto. Sale con código 1 si hay algún error.
  */
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { ANGULOS, LICENCIA_OK, comprobarConjunto, comprobarNoticia, leerNoticia, queToca } from './noticias-lib.mjs';
+import { ANGULOS, LICENCIA_OK, VENTANA_TEMA, avisosDeFuente, comprobarConjunto, comprobarNoticia, leerNoticia, plegarTitulo, queToca, tituloCommons } from './noticias-lib.mjs';
+import { Paro, publicar } from './noticias-publicar.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const NEWS = join(RAIZ, 'src/content/news');
@@ -120,10 +122,37 @@ async function comprobar(args) {
   process.exit(nErrores ? 1 : 0);
 }
 
-function lista() {
+/** Ejecuta una orden en el repo sin lanzar: `{ ok, out }` con la salida y los errores juntos. */
+function x(cmd, args) {
+  const r = spawnSync(cmd, args, { cwd: RAIZ, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 45 * 60 * 1000 });
+  return { ok: r.status === 0, out: `${r.stdout ?? ''}${r.stderr ?? ''}${r.error ? `\n${r.error.message}` : ''}` };
+}
+
+function lista(args) {
+  // Lo primero, ponerse al día con GitHub (otros agentes publican en el mismo repo).
+  if (!args.includes('--sin-red')) {
+    const enMain = x('git', ['rev-parse', '--abbrev-ref', 'HEAD']).out.trim() === 'main';
+    const r = enMain ? x('git', ['pull', '--ff-only', 'github', 'main']) : x('git', ['fetch', 'github', 'main']);
+    if (!r.ok) console.log(`AVISO: no se pudo actualizar desde GitHub (git ${enMain ? 'pull --ff-only' : 'fetch'} github main). La lista puede estar anticuada:\n${r.out.trim().split('\n').slice(-3).join('\n')}\n`);
+  }
   const todas = cargar().filter((n) => !n.error);
-  const q = queToca(todas);
+  const base = nuevas();
   const f = (d) => (d instanceof Date ? d.toISOString().slice(0, 10) : String(d));
+  const esPublicadas = todas.filter((n) => n.lang === 'es' && n.datos.draft !== true).sort((a, b) => f(b.datos.date).localeCompare(f(a.datos.date)));
+  const sinPublicar = esPublicadas.filter((n) => base.es(n.ruta));
+  const ultimas = esPublicadas.filter((n) => !base.es(n.ruta));
+
+  // Primera línea: qué hacer ahora.
+  if (sinPublicar.length) console.log(`AHORA: tienes sin publicar «${sinPublicar[0].datos.translationKey}». Cuando estén sus dos ficheros y la foto: npm run noticias -- publicar ${sinPublicar[0].datos.translationKey}`);
+  else if (ultimas[0] && f(ultimas[0].datos.date) === hoy()) console.log(`AHORA: nada. Hoy ya se ha publicado «${ultimas[0].slug}» y sólo va una noticia al día.`);
+  else console.log('AHORA: elige una noticia que no esté en los PROHIBIDOS de abajo, escribe sus dos ficheros y su foto, y publícala con: npm run noticias -- publicar <translationKey>');
+  const iFuente = args.indexOf('--fuente');
+  const fuentes = [...sinPublicar.map((n) => n.datos.source?.url), iFuente >= 0 ? args[iFuente + 1] : null].filter(Boolean);
+  for (const url of new Set(fuentes)) for (const a of avisosDeFuente(url, ultimas)) console.log(`AVISO FUENTE (${url}): ${a}`);
+  if (iFuente >= 0 && args[iFuente + 1] && !avisosDeFuente(args[iFuente + 1], ultimas).length) console.log(`Fuente ${args[iFuente + 1]}: no coincide con ninguna de las últimas ${VENTANA_TEMA} noticias.`);
+  console.log('');
+
+  const q = queToca(todas);
   console.log(`Últimas ${q.ultimas.length} noticias publicadas (español):\n`);
   console.log('FECHA       CATEGORÍA      ÁNGULO          TEMA                 TITULAR');
   for (const n of q.ultimas) {
@@ -186,14 +215,23 @@ async function foto(args) {
       return;
     }
     for (const x of validas.slice(0, 12)) console.log(`${x.titulo}\n   ${x.ancho}×${x.alto} · ${x.licencia} · ${x.autor}\n   ${x.descripcion}\n   ${x.pagina}\n`);
-    console.log('Elige UNA, ábrela para comprobar que se ve lo que dice, y guárdala con:\n  npm run noticias -- foto guardar "File:NOMBRE.jpg" <translationKey>');
+    console.log('Elige UNA, ábrela para comprobar que se ve lo que dice, y guárdala con su título o con su URL (la última línea de cada foto):\n  npm run noticias -- foto guardar "File:NOMBRE.jpg" <translationKey>\n  npm run noticias -- foto guardar "https://commons.wikimedia.org/wiki/File:NOMBRE.jpg" <translationKey>');
     return;
   }
   if (accion === 'guardar' && a && b) {
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(b)) throw new Error('el translationKey va en minúsculas, sin acentos y con guiones');
-    const j = await commons({ action: 'query', titles: a, prop: 'imageinfo', iiprop: 'url|size|mime|extmetadata', iiurlwidth: '1600' });
-    const x = ficha(Object.values(j.query?.pages ?? {})[0] ?? {});
-    if (!x.pagina) throw new Error(`no existe ${a} en Wikimedia Commons`);
+    const titulo = tituloCommons(a);
+    const info = { prop: 'imageinfo', iiprop: 'url|size|mime|extmetadata', iiurlwidth: '1600' };
+    const j = await commons({ action: 'query', titles: titulo, ...info });
+    let x = ficha(Object.values(j.query?.pages ?? {})[0] ?? {});
+    if (!x.pagina) {
+      // No existe tal cual: suele ser por las comillas (rectas donde el título las lleva tipográficas, o al revés).
+      const palabras = titulo.replace(/^File:/, '').replace(/\.[a-z]{3,4}$/i, '').replace(/['’‘`´′]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+      const s = await commons({ action: 'query', generator: 'search', gsrsearch: palabras, gsrnamespace: '6', gsrlimit: '20', ...info });
+      const igual = Object.values(s.query?.pages ?? {}).find((p) => plegarTitulo(p.title) === plegarTitulo(titulo));
+      if (igual) x = ficha(igual);
+    }
+    if (!x.pagina) throw new Error(`no existe ${titulo} en Wikimedia Commons. Pasa la URL de la página de la foto (la línea https://commons.wikimedia.org/wiki/File:… que da «foto buscar»)`);
     if (!x.valida) throw new Error(`foto no admitida (${x.ancho}×${x.alto}, ${x.mime}, licencia «${x.licencia}»). Hace falta JPEG horizontal de 1600 px o más con CC0, Public domain, CC BY o CC BY-SA`);
     const r = await fetch(x.miniatura, { headers: { 'user-agent': UA } });
     if (!r.ok) throw new Error(`no se pudo descargar (${r.status})`);
@@ -207,17 +245,46 @@ async function foto(args) {
     console.log(`cover: '../../../assets/news/${b}.jpg'\ncoverAlt: 'DESCRIBE AQUÍ LO QUE SE VE EN LA FOTO'\ncoverCredit:\n  autor: ${q(x.autor)}\n  licencia: ${q(x.licencia)}\n  url: ${q(x.pagina)}`);
     return;
   }
-  console.log('Uso:\n  npm run noticias -- foto buscar "palabras en inglés"\n  npm run noticias -- foto guardar "File:NOMBRE.jpg" <translationKey>');
+  console.log('Uso:\n  npm run noticias -- foto buscar "palabras en inglés"\n  npm run noticias -- foto guardar "File:NOMBRE.jpg" <translationKey>   (o la URL https://commons.wikimedia.org/wiki/File:…)');
   process.exit(1);
+}
+
+async function publicarNoticia(args) {
+  const key = args.find((a) => !a.startsWith('--'));
+  try {
+    const r = await publicar({
+      key,
+      ensayo: args.includes('--ensayo'),
+      noticias: cargar(),
+      existe: (ruta) => existsSync(join(RAIZ, ruta)),
+      x,
+      web: async (url) => {
+        try {
+          const r = await fetch(url, { headers: { 'user-agent': UA }, redirect: 'follow', signal: AbortSignal.timeout(20000) });
+          return { status: r.status, texto: await r.text() };
+        } catch (e) {
+          return { status: 0, texto: String(e.message) };
+        }
+      },
+      sitio: process.env.NOTICIAS_SITIO || undefined,
+    });
+    console.log(r.linea);
+  } catch (e) {
+    if (!(e instanceof Paro)) throw e;
+    if (e.detalle) console.log(`${e.detalle}\n`);
+    console.log(`NO PUBLICADA: ${e.message}`);
+    process.exit(1);
+  }
 }
 
 const [orden, ...resto] = process.argv.slice(2);
 try {
-  if (orden === 'lista') lista();
+  if (orden === 'lista') lista(resto);
   else if (orden === 'comprobar') await comprobar(resto);
   else if (orden === 'foto') await foto(resto);
+  else if (orden === 'publicar') await publicarNoticia(resto);
   else {
-    console.log('Uso: npm run noticias -- lista | comprobar [--sin-red] [--todas] [--base <rama>] | foto buscar "…" | foto guardar "File:…" <translationKey>');
+    console.log('Uso: npm run noticias -- lista [--fuente <url>] | comprobar [--sin-red] [--todas] [--base <rama>] | foto buscar "…" | foto guardar "File:…" <translationKey> | publicar <translationKey>');
     process.exit(1);
   }
 } catch (e) {
