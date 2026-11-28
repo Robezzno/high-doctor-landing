@@ -144,9 +144,8 @@ function lista(args) {
 
   // Primera línea: qué hacer ahora.
   if (sinPublicar.length) console.log(`AHORA: tienes sin publicar «${sinPublicar[0].datos.translationKey}». Cuando estén sus dos ficheros y la foto: npm run noticias -- publicar ${sinPublicar[0].datos.translationKey}`);
-  else if (ultimas[0] && f(ultimas[0].datos.date) === hoy()) console.log(`AHORA: nada. Hoy ya se ha publicado «${ultimas[0].slug}» y sólo va una noticia al día.`);
-  else console.log('AHORA: elige una noticia que no esté en los PROHIBIDOS de abajo, escribe sus dos ficheros y su foto, y publícala con: npm run noticias -- publicar <translationKey>');
-  const iFuente = args.indexOf('--fuente');
+    else console.log('AHORA: elige una noticia que no esté en los PROHIBIDOS de abajo, escribe tus dos ficheros y su foto, y publícala con: npm run noticias -- publicar <translationKey>');
+    const iFuente = args.indexOf('--fuente');
   const fuentes = [...sinPublicar.map((n) => n.datos.source?.url), iFuente >= 0 ? args[iFuente + 1] : null].filter(Boolean);
   for (const url of new Set(fuentes)) for (const a of avisosDeFuente(url, ultimas)) console.log(`AVISO FUENTE (${url}): ${a}`);
   if (iFuente >= 0 && args[iFuente + 1] && !avisosDeFuente(args[iFuente + 1], ultimas).length) console.log(`Fuente ${args[iFuente + 1]}: no coincide con ninguna de las últimas ${VENTANA_TEMA} noticias.`);
@@ -257,8 +256,21 @@ async function comprobarProduccion(args) {
   }
 
   const base = process.env.NOTICIAS_SITIO || 'https://highdoctor.foundation';
-  const esUrl = `${base}/noticias/${key}/`;
-  const enUrl = `${base}/en/news/${key}/`;
+  const todas = cargar();
+
+  // Buscar los slugs real por idioma usando el translationKey
+  const esEntry = todas.find((n) => n.lang === 'es' && n.datos.translationKey === key);
+  const enEntry = todas.find((n) => n.lang === 'en' && n.datos.translationKey === key);
+
+  if (!esEntry || !enEntry) {
+    console.log('No se encontró la noticia con translationKey:', key);
+    console.log('ES entry:', esEntry ? 'sí' : 'no');
+    console.log('EN entry:', enEntry ? 'sí' : 'no');
+    process.exit(1);
+  }
+
+  const esUrl = `${base}/noticias/${esEntry.slug}/`;
+  const enUrl = `${base}/en/news/${enEntry.slug}/`;
   const ua = 'noticias-check/1.0';
 
   async function extraerImagenes(html) {
