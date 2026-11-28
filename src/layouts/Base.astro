@@ -209,6 +209,11 @@ const imageUrl = absolute(image ?? '/og-default.jpg');
     <!-- Transiciones entre páginas: portada ↔ blog ↔ noticia con View
          Transitions. `fallback` cubre navegadores sin la API nativa. -->
     <ClientRouter />
+
+    <!-- Umami analytics (cookieless, sin identificadores personales).
+         data-website-id: se rellena cuando Saf cree la cuenta en umami.is
+         y pase el ID del sitio highdoctor.foundation. -->
+    <script defer src="https://cloud.umami.is/script.js" data-website-id="c1d56002-7523-48b1-8ecd-f0d9203d1989"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">{t(lang, 'a11y_skip')}</a>
