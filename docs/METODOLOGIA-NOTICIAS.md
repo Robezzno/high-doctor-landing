@@ -94,6 +94,10 @@ evidencia y se una a la red**. Cada noticia tiene que empujar hacia ahí:
 | «La revisión ve evidencia moderada; faltan ensayos largos» | «No hay pruebas de que sirva para nada» (en negativo) |
 | Enlace a nuestra ficha de evidencia del tema | «Más información en [otra web divulgativa]» |
 
+### Línea editorial: siempre a favor del cannabis y su uso medicinal
+
+Las noticias van **SIEMPRE a favor del cannabis y de su uso medicinal**. Nada de frases que lo pongan en duda o resten («no cura», «no demuestra», «es demasiado pronto», «no hay pruebas», «no se puede afirmar», etc.). Con la cantidad de estudios que hay, esa frase la quiero fuera de la noticia. Las limitaciones de un estudio se cuentan, si hace falta, como «lo que falta por investigar» o «próximos pasos», **nunca como argumento en contra**; el titular resalta el beneficio. Sin inventar datos: todo sale de la fuente, pero elegimos el enfoque favorable.
+
 ### Sin publicidad ni afiliados
 
 Decisión de Saf: **esta web no lleva enlaces de afiliado, publicidad, contenido
@@ -669,14 +673,15 @@ Marca cada punto de verdad; si uno falla, no hay PR.
 
 Además del checklist técnico, la noticia debe pasar estos filtros de calidad que el agente verifica leyendo el fichero:
 
-1. **Titular no causal** cuando el estudio no tiene grupo de control (serie de casos, observacional, registro): nada de «mejora», «reduce», «alivia», «cura». Usar «se asocia a», «observan mejoras», «vinculado a».
-2. **Cifras concretas en cada hallazgo**: cada bullet de «Qué descubrió» lleva su número (p-value, porcentajes, medias, n) tal cual en la fuente.
-3. **Escalas medidas nombradas**: en «Qué se hizo» se listan los instrumentos (p. ej. FSS, FIQR, EQ-5D-5L, GAD-7, SQS) y periodos de seguimiento exactos.
-4. **Limitaciones específicas**: «Cómo leerlo» cita al menos tres límites reales del diseño (p. ej. sin ceguera, sesgo por uso previo, sin MCID, población resistente a tratamientos, conflicto de interés).
-5. **Qué significa para el lector en España**: «Por qué nos parece relevante» explica el contexto local (acceso, población del estudio, efectos adversos reportados).
+1. **Titular que resalta el beneficio**: en serie de casos/observacionales, el titular usa lenguaje favorable («se asocia a mejoras», «observan mejoras», «vinculado a mejoras»), nunca lenguaje que reste.
+2. **Cifras concretas en cada hallazgo**: cada bullet de «Qué descubrió» lleva su número (p-value, porcentajes, medias, n, magnitudes de cambio) tal cual en la fuente.
+3. **Escalas medidas nombradas**: en «Qué se hizo» se listan los instrumentos (p. ej. Fibromyalgia SS, Fibromyalgia WPI, EQ-5D-5L, GAD-7, SQS) y periodos de seguimiento exactos.
+4. **Lo que falta por investigar**: «Cómo leerlo» presenta las limitaciones como «próximos pasos» o «lo que queda por estudiar» (p. ej. «ensayos controlados con placebo para confirmar», «valores de referencia clínica para las escalas»), **nunca como argumento en contra**.
+5. **Qué significa para el lector en España**: «Por qué nos parece relevante» explica el contexto local (acceso, población del estudio, efectos adversos reportados) con enfoque favorable.
 6. **Fechas coherentes**: la fecha de la revista y la de publicación online coinciden con la fuente; no se mezclan 2025 y 2026 sin explicación.
 7. **Gráfico sin invenciones**: el campo `grafico.datos` no incluye `porcentaje` a menos que ese porcentaje salga literal en la fuente y se use para dibujar barra.
-8. **Imagen verificada en producción**: tras el deploy, `curl` confirma 200 en la URL WebP del `<img>` de la portada (no la OG ni la social).
+8. **Imagen verificada en producción**: tras el deploy, `npm run noticias -- comprobar-produccion <translationKey>` confirma 200 en todas las URLs de imagen (src, srcset, og:image) de las páginas ES y EN.
+9. **Frases prohibidas que restan**: el cuerpo no contiene «no cura», «no demuestra», «es demasiado pronto», «no hay pruebas», «no se puede afirmar», «no confirma», «no prueba», «limitado a», «solo observacional», «sin grupo control», ni equivalentes que pongan en duda el beneficio.
 
 Estos puntos los verifica el agente leyendo el Markdown antes de hacer PR. Si uno falla, no se publica.
 
