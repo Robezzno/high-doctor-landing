@@ -665,6 +665,23 @@ Marca cada punto de verdad; si uno falla, no hay PR.
 
 ---
 
+## 13 bis. Mínimos de calidad comprobables antes de publicar
+
+Además del checklist técnico, la noticia debe pasar estos filtros de calidad que el agente verifica leyendo el fichero:
+
+1. **Titular no causal** cuando el estudio no tiene grupo de control (serie de casos, observacional, registro): nada de «mejora», «reduce», «alivia», «cura». Usar «se asocia a», «observan mejoras», «vinculado a».
+2. **Cifras concretas en cada hallazgo**: cada bullet de «Qué descubrió» lleva su número (p-value, porcentajes, medias, n) tal cual en la fuente.
+3. **Escalas medidas nombradas**: en «Qué se hizo» se listan los instrumentos (p. ej. FSS, FIQR, EQ-5D-5L, GAD-7, SQS) y periodos de seguimiento exactos.
+4. **Limitaciones específicas**: «Cómo leerlo» cita al menos tres límites reales del diseño (p. ej. sin ceguera, sesgo por uso previo, sin MCID, población resistente a tratamientos, conflicto de interés).
+5. **Qué significa para el lector en España**: «Por qué nos parece relevante» explica el contexto local (acceso, población del estudio, efectos adversos reportados).
+6. **Fechas coherentes**: la fecha de la revista y la de publicación online coinciden con la fuente; no se mezclan 2025 y 2026 sin explicación.
+7. **Gráfico sin invenciones**: el campo `grafico.datos` no incluye `porcentaje` a menos que ese porcentaje salga literal en la fuente y se use para dibujar barra.
+8. **Imagen verificada en producción**: tras el deploy, `curl` confirma 200 en la URL WebP del `<img>` de la portada (no la OG ni la social).
+
+Estos puntos los verifica el agente leyendo el Markdown antes de hacer PR. Si uno falla, no se publica.
+
+---
+
 ## 14. Cuándo NO publicar
 
 Para, no publiques nada y di por qué, si pasa cualquiera de estas cosas:
