@@ -249,6 +249,92 @@ async function foto(args) {
   process.exit(1);
 }
 
+async function comprobarProduccion(args) {
+  const key = args.find((a) => !a.startsWith('--'));
+  if (!key) {
+    console.log('Uso: npm run noticias -- comprobar-produccion <translationKey>');
+    process.exit(1);
+  }
+
+  const base = process.env.NOTICIAS_SITIO || 'https://highdoctor.foundation';
+  const esUrl = `${base}/noticias/${key}/`;
+  const enUrl = `${base}/en/news/${key}/`;
+  const ua = 'noticias-check/1.0';
+
+  async function extraerImagenes(html) {
+    const urls = [];
+    // src="..."
+    for (const m of html.matchAll(/src="([^"]+)"/g)) urls.push(m[1]);
+    // srcset="... 1x, ... 2x"
+    for (const m of html.matchAll(/srcset="([^"]+)"/g)) {
+      for (const src of m[1].split(',')) {
+        const u = src.trim().split(' ')[0];
+        if (u) urls.push(u);
+      }
+    }
+    // og:image
+    for (const m of html.matchAll(/property="og:image" content="([^"]+)"/g)) urls.push(m[1]);
+    // twitter:image
+    for (const m of html.matchAll(/name="twitter:image" content="([^"]+)"/g)) urls.push(m[1]);
+    // JSON-LD image
+    for (const m of html.matchAll(/"image"\s*:\s*"([^"]+)"/g)) urls.push(m[1]);
+    for (const m of html.matchAll(/"image"\s*:\s*\[([^\]]+)\]/g)) {
+      for (const u of m[1].split(',')) urls.push(u.trim().replace(/"/g, ''));
+    }
+    // deduplicar y resolver relativas
+    const resueltas = new Set();
+    for (const u of urls) {
+      try {
+        resueltas.add(new URL(u, base).href);
+      } catch {
+        // ignorar inválidas
+      }
+    }
+    return [...resueltas];
+  }
+
+  async function verificar(url) {
+    try {
+      const r = await fetch(url, { method: 'HEAD', headers: { 'user-agent': ua }, redirect: 'follow', signal: AbortSignal.timeout(15000) });
+      if (r.status === 200) return { url, ok: true };
+      // Si HEAD no permitido, probar GET
+      const r2 = await fetch(url, { headers: { 'user-agent': ua }, redirect: 'follow', signal: AbortSignal.timeout(15000) });
+      return { url, ok: r2.status === 200, status: r2.status };
+    } catch (e) {
+      return { url, ok: false, error: e.message };
+    }
+  }
+
+  let todoOk = true;
+  for (const [lang, pagina] of [['es', esUrl], ['en', enUrl]]) {
+    console.log(`\n=== ${lang.toUpperCase()} === ${pagina}`);
+    const r = await fetch(pagina, { headers: { 'user-agent': ua }, redirect: 'follow', signal: AbortSignal.timeout(15000) });
+    if (r.status !== 200) {
+      console.log(`  ERROR: la página responde ${r.status}`);
+      todoOk = false;
+      continue;
+    }
+    const html = await r.text();
+    const imagenes = await extraerImagenes(html);
+    console.log(`  ${imagenes.length} imagen(es) encontrada(s)`);
+    for (const img of imagenes) {
+      const res = await verificar(img);
+      const icon = res.ok ? '✓' : '✗';
+      const info = res.status ? ` (${res.status})` : (res.error ? ` (${res.error})` : '');
+      console.log(`  ${icon} ${img}${info}`);
+      if (!res.ok) todoOk = false;
+    }
+  }
+
+  if (todoOk) {
+    console.log('\nTodas las imágenes responden 200.');
+    process.exit(0);
+  } else {
+    console.log('\nAlgunas imágenes fallaron. No se publica hasta que todas den 200.');
+    process.exit(1);
+  }
+}
+
 async function publicarNoticia(args) {
   const key = args.find((a) => !a.startsWith('--'));
   try {
@@ -269,6 +355,9 @@ async function publicarNoticia(args) {
       sitio: process.env.NOTICIAS_SITIO || undefined,
     });
     console.log(r.linea);
+    // Verificar imágenes en producción tras el deploy
+    console.log('\nVerificando imágenes en producción...');
+    await comprobarProduccion([key]);
   } catch (e) {
     if (!(e instanceof Paro)) throw e;
     if (e.detalle) console.log(`${e.detalle}\n`);
@@ -281,10 +370,11 @@ const [orden, ...resto] = process.argv.slice(2);
 try {
   if (orden === 'lista') lista(resto);
   else if (orden === 'comprobar') await comprobar(resto);
+  else if (orden === 'comprobar-produccion') await comprobarProduccion(resto);
   else if (orden === 'foto') await foto(resto);
   else if (orden === 'publicar') await publicarNoticia(resto);
   else {
-    console.log('Uso: npm run noticias -- lista [--fuente <url>] | comprobar [--sin-red] [--todas] [--base <rama>] | foto buscar "…" | foto guardar "File:…" <translationKey> | publicar <translationKey>');
+    console.log('Uso: npm run noticias -- lista [--fuente <url>] | comprobar [--sin-red] [--todas] [--base <rama>] | comprobar-produccion <translationKey> | foto buscar "…" | foto guardar "File:…" <translationKey> | publicar <translationKey>');
     process.exit(1);
   }
 } catch (e) {
