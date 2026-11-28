@@ -20,7 +20,7 @@ Encargo de Saf: el agente publicaba a mano, orden a orden y con `sleep` (6 min p
 - **`npm run noticias -- publicar <translationKey>`** (`scripts/noticias-publicar.mjs`): comprobar + check + test + build → rama `noticia/<key>` → commit sólo de sus 3 ficheros → push a GitHub → PR → espera del CI → squash → espera del despliegue → verifica ES, EN y listado → `main` al día en local y en Gitea. Última línea: `PUBLICADA: <es> <en>` o `NO PUBLICADA: <motivo>`. Se puede repetir: retoma rama, PR o noticia ya fusionada. `--ensayo` hace sólo la parte local.
 - **`foto guardar`** acepta la URL de la página de Commons y títulos con comillas tipográficas o rectas.
 - **`lista`** hace `git pull --ff-only`, empieza por una línea `AHORA: …` y avisa si la fuente (`--fuente <url>` o la de la noticia a medias) coincide por DOI, registro o URL con alguna de las 6 últimas.
-- Tests: `scripts/noticias.test.ts` (33, con un GitHub de mentira para `publicar`).
+- Tests: `scripts/noticias.test.ts` (32, con un GitHub de mentira para `publicar`).
 - Probado de verdad: todo el camino en un repo de pruebas aislado (GitHub y Gitea locales, `gh` simulado) y, en el repo real, la verificación y la puesta al día de Gitea con una noticia ya publicada. **Sin probar de verdad:** abrir, esperar y fusionar un PR real con `publicar` (sería publicar una noticia): se verá en la primera noticia que publique el agente.
 - Cómo retomarlo: nada pendiente.
 
