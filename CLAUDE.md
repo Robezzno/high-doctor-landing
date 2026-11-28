@@ -34,7 +34,8 @@ cd bot && npm ci && npm test && npm run typecheck   # bot: 97 tests
   `docs/CONTENIDO.md` (lo valida `src/lib/news/schema.ts`; si falla, el build falla). Pages CMS (`.pages.yml`,
   guía `docs/COMO-PUBLICAR.md`) escribe directo en el repo. `content-check.yml` valida esos cambios.
 - **Norma para publicar noticias: `docs/METODOLOGIA-NOTICIAS.md`** (única; pensada para agentes). Siempre rama → PR →
-  CI verde → fusionar. `npm run noticias -- lista | comprobar | foto buscar/guardar` (reglas en `scripts/noticias-lib.mjs`,
+  CI verde → fusionar, todo con `npm run noticias -- publicar <translationKey>` (`--ensayo` = sólo la parte local).
+  `npm run noticias -- lista | comprobar | foto buscar/guardar | publicar` (reglas en `scripts/noticias-lib.mjs`,
   el CI ejecuta `comprobar --sin-red`). Toda noticia nueva lleva foto de Wikimedia Commons, `tema` y `angulo`.
 - Línea editorial: sólo avances prometedores contrastados en ≥2 fuentes; nada que deje mal al cannabis. Sin publicidad
   ni enlaces de afiliado (decisión de Saf, 2026-11-28).

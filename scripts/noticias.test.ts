@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { camposSinComillas, comprobarConjunto, comprobarNoticia, leerNoticia, parecido, queToca } from './noticias-lib.mjs';
+import { avisosDeFuente, camposSinComillas, claveFuente, comprobarConjunto, comprobarNoticia, leerNoticia, parecido, plegarTitulo, queToca, tituloCommons } from './noticias-lib.mjs';
+import { Paro, publicar } from './noticias-publicar.mjs';
 
 const CUERPO = `Entrada de la noticia con el dato principal y quién lo firma.
 
@@ -155,5 +156,178 @@ describe('comprobar el conjunto', () => {
     expect(q.temasVetados).toEqual(['sueno', 'ansiedad']);
     expect(q.anguloVetado).toBe('guia');
     expect(q.anguloSugerido).not.toBe('guia');
+  });
+});
+
+describe('foto: título de Wikimedia Commons', () => {
+  it('acepta el título, la URL de la página y la URL del fichero', () => {
+    const t = 'File:Precision pipetting in biology research.jpg';
+    expect(tituloCommons(t)).toBe(t);
+    expect(tituloCommons('Precision pipetting in biology research.jpg')).toBe(t);
+    expect(tituloCommons('https://commons.wikimedia.org/wiki/File:Precision_pipetting_in_biology_research.jpg')).toBe(t);
+    expect(tituloCommons('https://commons.wikimedia.org/w/index.php?title=File:Precision_pipetting_in_biology_research.jpg&action=info')).toBe(t);
+    expect(tituloCommons('https://es.wikipedia.org/wiki/Pipeta#/media/Archivo:Precision_pipetting_in_biology_research.jpg')).toBe(t);
+    expect(tituloCommons('https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Precision_pipetting_in_biology_research.jpg/1600px-Precision_pipetting_in_biology_research.jpg')).toBe(t);
+  });
+
+  it('descodifica las comillas tipográficas de la URL', () => {
+    expect(tituloCommons('https://commons.wikimedia.org/wiki/File:%E2%80%9CThe_Lab%E2%80%9D_(180431947).jpg')).toBe('File:“The Lab” (180431947).jpg');
+    expect(tituloCommons('https://commons.wikimedia.org/wiki/File:Thomas_Edison%E2%80%99s_Laboratory_in_Fort_Myers.jpg')).toBe('File:Thomas Edison’s Laboratory in Fort Myers.jpg');
+  });
+
+  it('compara títulos sin que importe el tipo de comillas', () => {
+    expect(plegarTitulo('File:“The Lab” (180431947).jpg')).toBe(plegarTitulo('File:"The Lab" (180431947).jpg'));
+    expect(plegarTitulo('File:Thomas Edison’s Laboratory.jpg')).toBe(plegarTitulo("File:Thomas_Edison's laboratory.jpg"));
+    expect(plegarTitulo('File:The Lab.jpg')).not.toBe(plegarTitulo('File:The Labs.jpg'));
+  });
+});
+
+describe('lista: avisar de una fuente ya usada', () => {
+  const ultimas = [
+    { slug: 'fibromialgia', datos: { source: { url: 'https://doi.org/10.1007/s10067-025-07846-6' } } },
+    { slug: 'ucla', datos: { source: { url: 'https://www.uclahealth.org/news/release/study-challenges-belief' } } },
+    { slug: 'ensayo-registrado', datos: { source: { url: 'https://clinicaltrials.gov/study/NCT01234567' } } },
+  ];
+
+  it('saca dominio, DOI y registro de la URL', () => {
+    expect(claveFuente('https://dx.doi.org/10.1007/S10067-025-07846-6/')).toEqual({ dominio: 'doi.org', doi: '10.1007/s10067-025-07846-6', registro: null });
+    expect(claveFuente('https://link.springer.com/article/10.1007/s10067-025-07846-6?utm=x').doi).toBe('10.1007/s10067-025-07846-6');
+    expect(claveFuente('https://www.clinicaltrials.gov/study/nct01234567').registro).toBe('NCT01234567');
+  });
+
+  it('avisa del mismo DOI aunque la URL sea la de la revista, y del mismo registro', () => {
+    expect(avisosDeFuente('https://link.springer.com/article/10.1007/s10067-025-07846-6', ultimas).join()).toMatch(/MISMA FUENTE que «fibromialgia»/);
+    expect(avisosDeFuente('https://www.isrctn.com/NCT01234567', ultimas).join()).toMatch(/MISMO REGISTRO que «ensayo-registrado»/);
+    expect(avisosDeFuente('https://www.uclahealth.org/news/release/otra-nota', ultimas).join()).toMatch(/mismo sitio que «ucla»/);
+  });
+
+  it('no avisa de otro estudio de la misma editorial ni de fuentes fuera de las 6 últimas', () => {
+    expect(avisosDeFuente('https://doi.org/10.1007/s00213-026-01234-5', ultimas)).toEqual([]);
+    const relleno = Array.from({ length: 6 }, (_, i) => ({ slug: `n${i}`, datos: { source: { url: `https://doi.org/10.1000/n${i}` } } }));
+    expect(avisosDeFuente('https://doi.org/10.1007/s10067-025-07846-6', [...relleno, ...ultimas])).toEqual([]);
+  });
+});
+
+describe('publicar una noticia de un tirón', () => {
+  const KEY = 'cbd-pain-trial';
+  const FICHEROS = ['src/content/news/es/cbd-alivia-dolor.md', 'src/content/news/en/cbd-eases-pain.md', `src/assets/news/${KEY}.jpg`];
+  const noticias = [
+    { lang: 'es', slug: 'cbd-alivia-dolor', ruta: FICHEROS[0], datos: { translationKey: KEY, title: 'El CBD alivia el dolor', source: { url: 'https://doi.org/10.1000/ejemplo' } } },
+    { lang: 'en', slug: 'cbd-eases-pain', ruta: FICHEROS[1], datos: { translationKey: KEY, title: 'CBD eases pain' } },
+  ];
+
+  /** Repo y GitHub de mentira: responde a cada orden según `e` y apunta todo lo que se ejecuta. */
+  function mundo(e: Record<string, unknown> = {}) {
+    const m = {
+      rama: 'main', ramaLocal: false, enMain: false, igualQueMain: true, pendiente: true, subida: '', prs: [] as { number: number; state: string }[],
+      falla: '', checks: [] as string[], web: 200, ordenes: [] as string[], ...e,
+    };
+    const ok = (out = '') => ({ ok: true, out });
+    const x = (cmd: string, args: string[]) => {
+      const o = `${cmd} ${args.join(' ')}`.replace(' -R Robezzno/high-doctor-landing', '');
+      m.ordenes.push(o);
+      if (m.falla && o.startsWith(m.falla)) return { ok: false, out: 'salida del fallo' };
+      if (o === 'git remote get-url github') return ok('https://github.com/Robezzno/high-doctor-landing.git');
+      if (o.startsWith('git grep')) return m.enMain ? ok(`github/main:${FICHEROS[0]}\ngithub/main:${FICHEROS[1]}`) : { ok: false, out: '' };
+      if (o.startsWith('git rev-parse --verify --quiet github/main:')) return ok('aaa');
+      if (o.startsWith('git hash-object')) return ok(m.igualQueMain ? 'aaa' : 'bbb');
+      if (o === 'git rev-parse --abbrev-ref HEAD') return ok(m.rama);
+      if (o === 'git rev-list --count github/main..main') return ok('0');
+      if (o.startsWith('git rev-parse --verify --quiet refs/heads/')) return { ok: m.ramaLocal, out: '' };
+      if (o.startsWith('git checkout')) { m.rama = args[args.length - 1]; return ok(); }
+      if (o.startsWith('git status --porcelain')) return ok(m.pendiente ? `?? ${FICHEROS.join('\n?? ')}` : '');
+      if (o === 'git rev-parse HEAD') return ok('c0ffee');
+      if (o.startsWith('git ls-remote')) return ok(m.subida ? `${m.subida}\trefs/heads/noticia/${KEY}` : '');
+      if (o.includes(' commit -m ')) { m.pendiente = false; return ok(); }
+      if (o === 'git diff --name-only github/main...HEAD') return ok(FICHEROS.join('\n'));
+      if (o.startsWith('gh pr list')) return ok(JSON.stringify(m.prs));
+      if (o.startsWith('gh pr create')) return ok('https://github.com/Robezzno/high-doctor-landing/pull/8');
+      if (o.startsWith('gh pr checks')) { const r = m.checks.shift(); return r ? { ok: false, out: r } : ok(); }
+      if (o.startsWith('gh pr view')) return ok('f00d');
+      if (o.startsWith('gh run list')) return ok('[{"databaseId":99,"status":"in_progress","conclusion":null}]');
+      if (o.startsWith('git log -1')) return ok('f00d');
+      if (o === 'git rev-parse main' || o === 'git rev-parse github/main') return ok('f00d');
+      return ok();
+    };
+    const web = async (url: string) => ({ status: m.web as number, texto: url.includes('/noticias/?') ? '<a href="/noticias/cbd-alivia-dolor/">' : '' });
+    const lanzar = (ensayo = false) => publicar({ key: KEY, ensayo, noticias, existe: () => true, x, web, log: () => {}, espera: async () => {} });
+    const hizo = (trozo: string) => m.ordenes.some((o) => o.includes(trozo));
+    return { m, lanzar, hizo };
+  }
+
+  it('hace todo el camino, en orden, y acaba en PUBLICADA', async () => {
+    const { m, lanzar } = mundo();
+    const r = await lanzar();
+    expect(r.linea).toBe('PUBLICADA: https://highdoctor.foundation/noticias/cbd-alivia-dolor/ https://highdoctor.foundation/en/news/cbd-eases-pain/');
+    const pasos = [
+      'git fetch github main', `git checkout -b noticia/${KEY}`, 'npm run noticias -- comprobar', 'npm run check', 'npm test', 'npm run build',
+      `git add -- ${FICHEROS.join(' ')}`, 'git -c user.name=Robezzno -c user.email=robezzno@gmail.com commit -m noticia: El CBD alivia el dolor',
+      `git push -u github noticia/${KEY}`, `gh pr create --base main --head noticia/${KEY}`, 'gh pr checks 8 --watch', 'gh pr merge 8 --squash --delete-branch',
+      'gh run watch 99 --exit-status', 'git checkout main', 'git pull --ff-only github main', 'git push origin main',
+    ];
+    const posiciones = pasos.map((p) => m.ordenes.findIndex((o) => o.startsWith(p)));
+    expect(posiciones.every((p) => p >= 0), `falta algún paso: ${posiciones}`).toBe(true);
+    expect(posiciones).toEqual([...posiciones].sort((a, b) => a - b));
+    // El commit lleva SÓLO los ficheros de la noticia.
+    expect(m.ordenes.find((o) => o.includes(' commit -m '))).toMatch(new RegExp(`-- ${FICHEROS.join(' ')}$`));
+  });
+
+  it('con --ensayo no sube, no abre PR y no dice que esté publicada', async () => {
+    const { lanzar, hizo } = mundo();
+    const r = await lanzar(true);
+    expect(r.publicada).toBe(false);
+    expect(r.linea).toMatch(/^NO PUBLICADA: ensayo correcto/);
+    expect(hizo('npm run build')).toBe(true);
+    expect(hizo('git push') || hizo('gh pr') || hizo('gh run')).toBe(false);
+  });
+
+  it('para en la primera comprobación que falla, sin crear commit ni subir nada', async () => {
+    const { lanzar, hizo } = mundo({ falla: 'npm run check' });
+    const error = await lanzar().catch((e) => e);
+    expect(error).toBeInstanceOf(Paro);
+    expect(error.message).toMatch(/falla «npm run check»: arregla/);
+    expect(error.detalle).toBe('salida del fallo');
+    expect(hizo('npm test') || hizo(' commit ') || hizo('git push')).toBe(false);
+  });
+
+  it('aborta si el translationKey ya está en main con otro contenido', async () => {
+    const { lanzar, hizo } = mundo({ enMain: true, igualQueMain: false });
+    await expect(lanzar()).rejects.toThrow(/ya está publicado en main/);
+    expect(hizo('npm') || hizo('git push') || hizo('gh pr')).toBe(false);
+  });
+
+  it('si se cortó después de fusionar, sólo verifica y deja Gitea al día', async () => {
+    const { lanzar, hizo } = mundo({ enMain: true, rama: `noticia/${KEY}`, pendiente: false });
+    expect((await lanzar()).publicada).toBe(true);
+    expect(hizo('npm') || hizo('git push -u') || hizo('gh pr')).toBe(false);
+    expect(hizo('git push origin main')).toBe(true);
+  });
+
+  it('si se cortó esperando al CI, retoma el PR abierto sin repetir comprobaciones ni commit', async () => {
+    const { lanzar, hizo } = mundo({ rama: `noticia/${KEY}`, pendiente: false, subida: 'c0ffee', prs: [{ number: 5, state: 'CLOSED' }, { number: 7, state: 'OPEN' }] });
+    expect((await lanzar()).publicada).toBe(true);
+    expect(hizo('npm') || hizo(' commit ') || hizo('gh pr create')).toBe(false);
+    expect(hizo('gh pr checks 7 --watch') && hizo('gh pr merge 7 --squash')).toBe(true);
+  });
+
+  it('espera a que GitHub registre los checks y no fusiona con el CI en rojo', async () => {
+    const verde = mundo({ checks: ["no checks reported on the 'noticia/x' branch"] });
+    expect((await verde.lanzar()).publicada).toBe(true);
+    const rojo = mundo({ checks: ['build  fail'] });
+    await expect(rojo.lanzar()).rejects.toThrow(/el CI del PR #8 no está en verde/);
+    expect(rojo.hizo('gh pr merge')).toBe(false);
+  });
+
+  it('no dice PUBLICADA si la web no la sirve', async () => {
+    const { lanzar } = mundo({ web: 404 });
+    await expect(lanzar()).rejects.toThrow(/la web todavía no la muestra \(ES 404, EN 404, listado no\)/);
+  });
+
+  it('exige los dos ficheros y la foto', async () => {
+    const base = { key: KEY, existe: () => true, x: () => ({ ok: true, out: '' }), web: async () => ({ status: 200, texto: '' }), log: () => {} };
+    await expect(publicar({ ...base, noticias: [noticias[0]] })).rejects.toThrow(/exactamente uno en cada carpeta/);
+    await expect(publicar({ ...base, noticias, existe: () => false })).rejects.toThrow(/falta la foto/);
+    await expect(publicar({ ...base, noticias, key: 'Con Mayúsculas' })).rejects.toThrow(/falta el translationKey/);
+    await expect(publicar({ ...base, noticias: [...noticias, { lang: 'es', slug: 'rota', ruta: 'src/content/news/es/rota.md', error: 'YAML inválido: x', datos: {} }] })).rejects.toThrow(/rota\.md no se puede leer \(YAML inválido/);
   });
 });

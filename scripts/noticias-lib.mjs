@@ -331,3 +331,94 @@ export function queToca(todas) {
     .sort((a, b) => (porAngulo[a] ?? 0) - (porAngulo[b] ?? 0))[0];
   return { ultimas, porCategoria, porAngulo, temasVetados, anguloVetado, categoriasVetadas, anguloSugerido };
 }
+
+/**
+ * Título `File:…` de Wikimedia Commons a partir de lo que escriba quien llama:
+ * el título tal cual, la URL de la página de la foto (también la de Wikipedia
+ * con `#/media/File:…`) o la URL directa del fichero en upload.wikimedia.org.
+ */
+export function tituloCommons(entrada) {
+  let t = String(entrada ?? '').trim();
+  if (/^https?:\/\//i.test(t)) {
+    try {
+      const u = new URL(t);
+      const media = /\/media\/(.+)$/.exec(u.hash);
+      const subida = /^\/wikipedia\/commons\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/]+)/.exec(u.pathname);
+      if (media) t = media[1];
+      else if (u.searchParams.get('title')) t = u.searchParams.get('title');
+      else if (u.hostname === 'upload.wikimedia.org' && subida) t = subida[1];
+      else t = u.pathname.replace(/^\/wiki\//, '');
+    } catch {
+      /* no era una URL válida: se trata como título */
+    }
+    try {
+      t = decodeURIComponent(t);
+    } catch {
+      /* ya venía sin codificar */
+    }
+  }
+  t = t.replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+  t = t.replace(/^(File|Image|Archivo|Fichero|Imagen)\s*:\s*/i, '');
+  return t ? `File:${t}` : '';
+}
+
+/**
+ * Título reducido para comparar sin que importen las comillas (rectas o
+ * tipográficas), los guiones largos, las mayúsculas ni los espacios.
+ */
+export function plegarTitulo(titulo) {
+  return String(titulo ?? '')
+    .replace(/_/g, ' ')
+    .replace(/["'`´‘’‚‛“”„‟«»‹›′″]/g, '')
+    .replace(/[‐‑‒–—―]/g, '-')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+/** Identificadores de registros de ensayos y revisiones (ClinicalTrials.gov, ISRCTN, UE, PROSPERO…). */
+const REGISTRO = /\b(NCT\d{8}|ISRCTN\d{8}|EUCTR\d{4}-\d{6}-\d{2}|\d{4}-\d{6}-\d{2}|CRD\d{8,}|ACTRN\d{14}|ChiCTR\d{8,}|DRKS\d{8})\b/i;
+
+/**
+ * Partes de una fuente que permiten reconocerla aunque la URL esté escrita de
+ * otra forma: dominio, DOI (también dentro de la URL de la revista) y número
+ * de registro.
+ */
+export function claveFuente(url) {
+  let texto = String(url ?? '').trim();
+  try {
+    texto = decodeURIComponent(texto);
+  } catch {
+    /* se usa tal cual */
+  }
+  let dominio = '';
+  try {
+    dominio = new URL(texto).hostname.toLowerCase().replace(/^(www|dx)\./, '');
+  } catch {
+    /* sin dominio */
+  }
+  const doi = /\b(10\.\d{4,9}\/[^\s?#"<>]+)/.exec(texto)?.[1].toLowerCase().replace(/[/.,;)]+$/, '') ?? null;
+  const registro = REGISTRO.exec(texto)?.[1].toUpperCase() ?? null;
+  return { dominio, doi, registro };
+}
+
+/**
+ * Avisos si una fuente coincide con la de alguna de las últimas noticias.
+ * @param url      fuente que se quiere usar
+ * @param ultimas  noticias recientes `{ slug, datos }` (se miran las `VENTANA_TEMA` primeras)
+ * @returns `string[]` — vacío si no coincide con ninguna
+ */
+export function avisosDeFuente(url, ultimas) {
+  const avisos = [];
+  const a = claveFuente(url);
+  for (const n of ultimas.slice(0, VENTANA_TEMA)) {
+    const otra = n.datos?.source?.url;
+    if (!otra) continue;
+    const b = claveFuente(otra);
+    if (a.doi && a.doi === b.doi) avisos.push(`MISMA FUENTE que «${n.slug}» (DOI ${a.doi}): esa noticia ya está publicada, elige otro estudio`);
+    else if (a.registro && a.registro === b.registro) avisos.push(`MISMO REGISTRO que «${n.slug}» (${a.registro}): es el mismo estudio, elige otro`);
+    else if (normalizaUrl(url) === normalizaUrl(otra)) avisos.push(`MISMA FUENTE que «${n.slug}» (${otra}): esa noticia ya está publicada, elige otra`);
+    else if (a.dominio && a.dominio === b.dominio && a.dominio !== 'doi.org') avisos.push(`mismo sitio que «${n.slug}» (${a.dominio}): comprueba que no es el mismo documento y procura variar de fuente`);
+  }
+  return avisos;
+}
