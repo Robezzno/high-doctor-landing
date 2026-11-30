@@ -20,7 +20,7 @@ const { lang } = Astro.props;
 
 /** EN y ES muestran su idioma; los otros seis, las noticias en EN. */
 const newsLang = lang === 'es' ? 'es' : 'en';
-const posts = (await getPosts(newsLang)).slice(0, 3);
+const posts = (await getPosts(newsLang)).slice(0, 6);
 const blogHref = blogHrefForSiteLang(lang);
 const showLanguageNote = lang !== 'es' && lang !== 'en';
 ---
