@@ -42,7 +42,7 @@ const LEGAL_SLUGS: Record<LegalLang, Record<LegalDoc, string>> = {
 };
 
 /** Fecha de la última revisión de la plantilla (ISO). */
-export const LEGAL_UPDATED = '2026-10-20';
+export const LEGAL_UPDATED = '2026-12-05';
 
 /** Idioma del documento legal que corresponde a un idioma de la web. */
 export function legalLang(lang: Lang): LegalLang {
@@ -218,7 +218,8 @@ const es: Record<LegalDoc, LegalPageContent> = {
         heading: '1. Esta web no instala cookies',
         body: [
           'No hay cookies de análisis, ni de publicidad, ni de redes sociales, ni de terceros. Por eso no verás un banner de cookies: no hay nada que aceptar.',
-          'Tampoco usamos píxeles de seguimiento ni herramientas de analítica con cookies.',
+          'Tampoco usamos píxeles de seguimiento.',
+          'Sí usamos analítica web (Umami, autoalojada en nuestro servidor), pero es sin cookies: no te sigue entre webs, no guarda identificadores en tu navegador y no requiere consentimiento.',
         ],
       },
       {
@@ -229,21 +230,22 @@ const es: Record<LegalDoc, LegalPageContent> = {
         ],
       },
       {
-        heading: '3. El formulario de contacto',
+        heading: '3. Sobre la herramienta de analítica',
+        body: [
+          'Umami es software de código abierto que alojamos en nuestra propia infraestructura (churflix). Registra páginas vistas y origen geográfico aproximado sin usar cookies, huella digital ni datos personales.',
+          'Los datos los guarda {{legalName}} y no se comparten con terceros.',
+        ],
+      },
+      {
+        heading: '4. El formulario de contacto',
         body: [
           'El formulario se envía al servicio Web3Forms, que lo reenvía a nuestro correo. La web no instala cookies para ese envío. Si algún día el proveedor las necesitara, se avisaría aquí antes.',
         ],
       },
       {
-        heading: '4. Cómo comprobarlo tú mismo',
+        heading: '5. Cómo comprobarlo tú mismo',
         body: [
           'Abre las herramientas de desarrollo del navegador (normalmente con F12), ve a la pestaña "Application" o "Almacenamiento" y mira Cookies y Local Storage. No verás cookies de este sitio.',
-        ],
-      },
-      {
-        heading: '5. Si en el futuro añadimos analítica',
-        body: [
-          'Será sin cookies, con una herramienta que no te siga entre webs (por ejemplo Plausible o Cloudflare Web Analytics), y se explicará en esta misma página.',
         ],
       },
       {
@@ -383,32 +385,34 @@ const en: Record<LegalDoc, LegalPageContent> = {
         heading: '1. This site sets no cookies',
         body: [
           'No analytics cookies, no advertising cookies, no social media cookies, no third-party cookies. That is why you will not see a cookie banner: there is nothing to accept.',
-          'We do not use tracking pixels or cookie-based analytics either.',
+          'We do not use tracking pixels either.',
+          'We do use web analytics (Umami, hosted on our own server) but it is cookieless: it does not track you across sites, stores no identifiers in your browser and requires no consent.',
         ],
       },
       {
-        heading: '2. The only thing we store in your browser',
+        heading: '2. About the analytics tool',
+        body: [
+          'Umami is open-source software that we host on our own infrastructure (churflix). It records page views and approximate geographic origin without using cookies, fingerprinting or personal data.',
+          'The data is kept by {{legalName}} and is not shared with any third party.',
+        ],
+      },
+      {
+        heading: '3. The only thing we store in your browser',
         body: [
           'One localStorage entry called "preferredLang", which remembers the language you picked so we do not redirect you every time you visit.',
           'It stays on your device, is never sent to a server and you can delete it from your browser settings whenever you like.',
         ],
       },
       {
-        heading: '3. The contact form',
+        heading: '4. The contact form',
         body: [
           'The form is sent to the Web3Forms service, which forwards it to our inbox. The site sets no cookies for that submission. If the provider ever needed one, we would say so here first.',
         ],
       },
       {
-        heading: '4. How to check it yourself',
+        heading: '5. How to check it yourself',
         body: [
           'Open your browser developer tools (usually F12), go to the "Application" or "Storage" tab and look at Cookies and Local Storage. You will not see cookies set by this site.',
-        ],
-      },
-      {
-        heading: '5. If we add analytics later',
-        body: [
-          'It will be cookieless, using a tool that does not follow you across websites (for example Plausible or Cloudflare Web Analytics), and it will be explained on this page.',
         ],
       },
       {
