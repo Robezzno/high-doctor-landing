@@ -64,4 +64,4 @@ La muestra es pequeña (38 personas) y muy desequilibrada por sexo (84,2 % hombr
 
 El dolor neuropático por lesión medular tiene pocas opciones eficaces y muchos pacientes llevan años probando fármacos sin alivio suficiente. Este trabajo aporta los primeros datos de un ensayo controlado con una dosis alta de CBD —la franja en la que la investigación previa sí encontraba efecto, frente a los ensayos con menos de 50 mg/día que no lo hallaron— y permite hablar de una magnitud concreta de mejora. En España, donde el acceso a cannabinoides con receta sigue siendo limitado y depende de la valoración clínica caso por caso, contar con cifras de eficacia y tolerancia a esta dosis ayuda a profesionales y pacientes a situar la conversación en términos reales.
 
-Esta noticia es divulgación, no consejo médico. Fuente: Robertson R. V. y cols., *eClinicalMedicine*, 2026;96:103986 ([doi:10.1016/j.eclinm.2026.103986](https://doi.org/10.1016/j.eclinm.2026.103986)).
+Esta noticia es divulgación, no consejo médico. Fuente: Robertson R. V. y cols., *eClinicalMedicine*, 2026;96:103986. DOI: [10.1016/j.eclinm.2026.103986](https://doi.org/10.1016/j.eclinm.2026.103986)
