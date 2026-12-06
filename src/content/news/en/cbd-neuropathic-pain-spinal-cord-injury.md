@@ -64,4 +64,4 @@ The sample is small (38 people in the analysis) and heavily skewed by sex (84.2%
 
 Neuropathic pain after spinal cord injury has few effective options, and many patients spend years trying drugs without enough relief. This work provides the first controlled-trial data with a high dose of CBD — the range in which earlier research did find an effect, unlike trials below 50 mg/day that found none — and it allows the conversation to be about a concrete size of improvement. In Spain, where access to prescribed cannabinoids remains limited and depends on a case-by-case clinical assessment, having efficacy and tolerability figures at this dose helps clinicians and patients frame the discussion in real terms.
 
-This article is science journalism, not medical advice. Source: Robertson R. V. et al., *eClinicalMedicine*, 2026;96:103986 ([doi:10.1016/j.eclinm.2026.103986](https://doi.org/10.1016/j.eclinm.2026.103986)).
+This article is science journalism, not medical advice. Source: Robertson R. V. et al., *eClinicalMedicine*, 2026;96:103986. DOI: [10.1016/j.eclinm.2026.103986](https://doi.org/10.1016/j.eclinm.2026.103986)
