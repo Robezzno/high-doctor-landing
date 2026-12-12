@@ -2,25 +2,14 @@
 import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import character from '../assets/brand/logo-character.png';
-import { languages, t, langPath, type Lang } from '../i18n';
+import { languages, t, langPath } from '../i18n';
+import { blogHrefForSiteLang } from '../lib/news';
 
 // Página 404 estática (GitHub Pages la sirve para cualquier ruta inexistente).
 // Va en inglés por defecto, pero incluye las 8 traducciones embebidas: un
 // script mínimo reescribe los textos y los enlaces según el idioma del
 // navegador (mismo espíritu que la redirección de la home, sin bloquear nada).
 const lang = 'en' as const;
-
-// Ruta del listado de noticias por idioma (el blog sólo existe en ES y EN).
-const newsPath: Record<Lang, string> = {
-  en: '/en/news/',
-  es: '/noticias/',
-  de: '/en/news/',
-  fr: '/en/news/',
-  it: '/en/news/',
-  pt: '/en/news/',
-  nl: '/en/news/',
-  pl: '/en/news/',
-};
 
 const i18n404 = Object.fromEntries(
   languages.map((language) => [
@@ -30,13 +19,13 @@ const i18n404 = Object.fromEntries(
       desc: t(language, 'nf_desc'),
       cta: t(language, 'nf_btn'),
       news: t(language, 'nav_news'),
-      newsHref: newsPath[language],
+      newsHref: blogHrefForSiteLang(language),
     },
   ]),
 );
 ---
 
-<Base lang={lang} title={`404 — ${t(lang, 'nf_title')} | High Doctor Foundation`} description={t(lang, 'nf_desc')}>
+<Base lang={lang} langRedirect={false} title={`404 — ${t(lang, 'nf_title')} | High Doctor Foundation`} description={t(lang, 'nf_desc')}>
   <main id="main" class="nf section--paper grain">
     <div class="container nf__grid grid">
       <div class="nf__text">
@@ -74,6 +63,12 @@ const i18n404 = Object.fromEntries(
     var supported = ['en', 'es', 'de', 'fr', 'it', 'pt', 'nl', 'pl'];
     var candidates = navigator.languages || [navigator.language || 'en'];
     var lang = 'en';
+    try {
+      var stored = localStorage.getItem('preferredLang');
+      if (stored && supported.indexOf(stored) !== -1) candidates = [stored];
+    } catch (e) {
+      /* Sin localStorage: se usa el idioma del navegador. */
+    }
     for (var i = 0; i < candidates.length; i++) {
       var code = String(candidates[i] || '').slice(0, 2).toLowerCase();
       if (supported.indexOf(code) !== -1) {

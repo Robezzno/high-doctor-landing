@@ -14,6 +14,8 @@ import { writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { IDIOMAS, rutaNoticia } from './noticias-lib.mjs';
+
 /** Fallo que detiene la publicación. `message` es el motivo en una línea. */
 export class Paro extends Error {
   constructor(motivo, detalle = '') {
@@ -59,17 +61,22 @@ export async function publicar({ key, ensayo = false, noticias, existe, x, web, 
   const rota = noticias.find((n) => n.error);
   if (rota) throw new Paro(`el fichero ${rota.ruta} no se puede leer (${rota.error}): arréglalo (casi siempre es un texto del frontmatter sin comillas simples) y repite «${orden}»`);
   const de = (lang) => noticias.filter((n) => n.lang === lang && n.datos?.translationKey === key);
-  const [es, en] = [de('es'), de('en')];
-  if (es.length !== 1 || en.length !== 1) {
-    throw new Paro(`con \`translationKey: ${key}\` hay ${es.length} fichero(s) en src/content/news/es/ y ${en.length} en en/: tiene que haber exactamente uno en cada carpeta`);
+  // Una versión por idioma de la web, ni más ni menos: la noticia sale en los 8 a la vez.
+  const versiones = Object.fromEntries(IDIOMAS.map((lang) => [lang, de(lang)]));
+  const mal = IDIOMAS.filter((lang) => versiones[lang].length !== 1);
+  if (mal.length) {
+    const detalle = mal.map((lang) => `${lang}/: ${versiones[lang].length}`).join(', ');
+    throw new Paro(`con \`translationKey: ${key}\` tiene que haber exactamente un fichero en cada carpeta de idioma (${IDIOMAS.join(', ')}) y no lo hay en ${detalle}. Traduce la noticia a los idiomas que faltan (mismo translationKey) y repite «${orden}»`);
   }
+  const es = versiones.es;
   const foto = `src/assets/news/${key}.jpg`;
   if (!existe(foto)) throw new Paro(`falta la foto ${foto}: guárdala con «npm run noticias -- foto guardar "File:…" ${key}»`);
-  const ficheros = [es[0].ruta, en[0].ruta, foto];
+  const ficheros = [...IDIOMAS.map((lang) => versiones[lang][0].ruta), foto];
   const rama = `noticia/${key}`;
   const titulo = `noticia: ${es[0].datos.title}`;
-  const urlEs = `${sitio}/noticias/${es[0].slug}/`;
-  const urlEn = `${sitio}/en/news/${en[0].slug}/`;
+  const urls = Object.fromEntries(IDIOMAS.map((lang) => [lang, `${sitio}${rutaNoticia(lang, versiones[lang][0].slug)}`]));
+  // ES y EN primero (como siempre); detrás, los otros seis idiomas.
+  const lineaUrls = ['es', 'en', ...IDIOMAS.filter((l) => l !== 'es' && l !== 'en')].map((l) => urls[l]).join(' ');
 
   // --- GitHub es la referencia ---
   const remoto = exige(git('remote', 'get-url', 'github'), 'no existe el remoto `github` en este repo: avisa a Saf');
@@ -133,10 +140,10 @@ export async function publicar({ key, ensayo = false, noticias, existe, x, web, 
     const cambiados = git('diff', '--name-only', 'github/main...HEAD').out.trim().split('\n').filter(Boolean);
     if (!cambiados.length) throw new Paro(`la rama ${rama} no tiene ningún cambio respecto a main: no hay nada que publicar`);
     const ajenos = cambiados.filter((f) => !ficheros.includes(f));
-    if (ajenos.length) throw new Paro(`la rama ${rama} lleva ficheros que no son de esta noticia (${ajenos.join(', ')}): un PR de noticia sólo lleva sus 3 ficheros. Quítalos de la rama y repite «${orden}»`);
+    if (ajenos.length) throw new Paro(`la rama ${rama} lleva ficheros que no son de esta noticia (${ajenos.join(', ')}): un PR de noticia sólo lleva sus ${ficheros.length} ficheros (uno por idioma y la foto). Quítalos de la rama y repite «${orden}»`);
 
     if (ensayo) {
-      log(`· ENSAYO: aquí se haría git push -u github ${rama}, PR a main, espera del CI, fusión, espera del despliegue y verificación de ${urlEs} y ${urlEn}`);
+      log(`· ENSAYO: aquí se haría git push -u github ${rama}, PR a main, espera del CI, fusión, espera del despliegue y verificación de las ${IDIOMAS.length} URL (${lineaUrls})`);
       return { publicada: false, linea: `NO PUBLICADA: ensayo correcto (--ensayo), no se ha subido nada. Para publicar de verdad: ${orden}` };
     }
 
@@ -197,22 +204,24 @@ export async function publicar({ key, ensayo = false, noticias, existe, x, web, 
   let fallo = '';
   for (let intento = 1; intento <= (recien ? 18 : 3); intento += 1) {
     const sello = `?v=${Date.now()}`;
-    const [a, b, l] = await Promise.all([web(urlEs + sello), web(urlEn + sello), web(`${sitio}/noticias/${sello}`)]);
+    const [l, ...paginas] = await Promise.all([web(`${sitio}/noticias/${sello}`), ...IDIOMAS.map((lang) => web(urls[lang] + sello))]);
     const enListado = l.status === 200 && l.texto.includes(`/noticias/${es[0].slug}/`);
-    if (a.status === 200 && b.status === 200 && enListado) {
+    const caidas = IDIOMAS.filter((lang, i) => paginas[i].status !== 200);
+    if (!caidas.length && enListado) {
       fallo = '';
       break;
     }
-    fallo = `ES ${a.status}, EN ${b.status}, listado ${enListado ? 'sí' : 'no'}`;
+    const estado = (lang) => `${lang.toUpperCase()} ${paginas[IDIOMAS.indexOf(lang)].status}`;
+    fallo = `${['es', 'en', ...caidas.filter((x) => x !== 'es' && x !== 'en')].map(estado).join(', ')}, listado ${enListado ? 'sí' : 'no'}`;
     if (intento < (recien ? 18 : 3)) await espera(10000);
   }
   if (fallo) {
     throw new Paro(`está fusionada en main${pr ? ` (PR #${pr})` : ''} pero la web todavía no la muestra (${fallo}). Espera unos minutos y repite «${orden}»: sólo volverá a verificar. Si sigue igual, mira «gh run list --workflow deploy.yml» y avisa`);
   }
-  paso(`en producción: ${urlEs} y ${urlEn} responden 200 y sale en el listado`);
+  paso(`en producción: las ${IDIOMAS.length} versiones responden 200 y sale en el listado`);
 
   // --- Dejar `main` local y Gitea al día ---
-  if (ensayo) return { publicada: true, linea: `PUBLICADA: ${urlEs} ${urlEn}` };
+  if (ensayo) return { publicada: true, linea: `PUBLICADA: ${lineaUrls}` };
   const aviso = (r, texto) => {
     if (!r.ok) log(`· AVISO (la noticia SÍ está publicada): ${texto}\n${cola(r.out, 8)}`);
     return r.ok;
@@ -223,5 +232,5 @@ export async function publicar({ key, ensayo = false, noticias, existe, x, web, 
     else if (aviso(git('push', 'origin', 'main'), 'no se pudo dejar Gitea al día (git push origin main)')) paso('main al día en local y en Gitea');
     if (git('rev-parse', '--verify', '--quiet', `refs/heads/${rama}`).ok) git('branch', '-D', rama);
   }
-  return { publicada: true, linea: `PUBLICADA: ${urlEs} ${urlEn}` };
+  return { publicada: true, linea: `PUBLICADA: ${lineaUrls}` };
 }

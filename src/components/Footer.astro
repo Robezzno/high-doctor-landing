@@ -4,6 +4,7 @@ import { credits } from '../data/credits';
 import { legalPath } from '../data/legal';
 import { languages, langPath, t, type Lang } from '../i18n';
 import { evidenceHubPath } from '../lib/evidence';
+import { blogHrefForSiteLang } from '../lib/news';
 
 interface Props {
   lang: Lang;
@@ -18,7 +19,7 @@ const { lang, sectionBase = '' } = Astro.props;
 
 const section = (id: string) => `${sectionBase}#${id}`;
 const showSocial = showSection('social');
-const newsHref = lang === 'es' ? '/noticias/' : '/en/news/';
+const newsHref = blogHrefForSiteLang(lang);
 
 const langNames: Record<Lang, string> = {
   en: 'English',

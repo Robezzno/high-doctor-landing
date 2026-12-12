@@ -1,7 +1,7 @@
 # High Doctor Foundation — highdoctor.foundation
 
 Web estática de la fundación (divulgación sobre cannabis con evidencia científica): Astro 7, 8 idiomas
-(en en `/`, es/de/fr/it/pt/nl/pl con prefijo), blog de noticias ES/EN y flujo de Instagram. Hosting: GitHub Pages.
+(en en `/`, es/de/fr/it/pt/nl/pl con prefijo), blog de noticias en los 8 idiomas y flujo de Instagram. Hosting: GitHub Pages.
 Repo **público** `Robezzno/high-doctor-landing`. El publicador con IA vive aparte, en el repo privado `Robezzno/high-doctor-publicador`.
 
 ## Ramas
@@ -30,13 +30,18 @@ cd bot && npm ci && npm test && npm run typecheck   # bot: 97 tests
 ## Publicar (cuidado: es producción)
 - **Todo push a `main` publica la web** (`deploy.yml`: withastro/action → GitHub Pages). También
   `gh workflow run deploy.yml`. No probado aquí a propósito: no se publica sin OK de Saf.
-- Noticias: un `.md` por idioma en `src/content/news/{es,en}/` con el mismo `translationKey`; contrato en
+- Noticias: **un `.md` por cada uno de los 8 idiomas** en `src/content/news/<lang>/` con el mismo `translationKey`
+  (si falta uno, el build falla: `findMissingTranslations`); rutas en `NEWS_ROUTES` (`src/lib/news/schema.ts`); contrato en
   `docs/CONTENIDO.md` (lo valida `src/lib/news/schema.ts`; si falla, el build falla). Pages CMS (`.pages.yml`,
   guía `docs/COMO-PUBLICAR.md`) escribe directo en el repo. `content-check.yml` valida esos cambios.
 - **Norma para publicar noticias: `docs/METODOLOGIA-NOTICIAS.md`** (única; pensada para agentes). Siempre rama → PR →
   CI verde → fusionar, todo con `npm run noticias -- publicar <translationKey>` (`--ensayo` = sólo la parte local).
   `npm run noticias -- lista | comprobar | foto buscar/guardar | publicar` (reglas en `scripts/noticias-lib.mjs`,
   el CI ejecuta `comprobar --sin-red`). Toda noticia nueva lleva foto de Wikimedia Commons, `tema` y `angulo`.
+- **Quién publica las noticias:** el agente Hermes del perfil `highdoctor` en churflix (`ssh m720q-ts`;
+  `~/.hermes/profiles/highdoctor/`: `SOUL.md` y `cron/jobs.json`, rutina `publicar-highdoctor` L-X-V 10:35) sobre su
+  clon `~/repos/high-doctor-landing`. Sigue `docs/METODOLOGIA-NOTICIAS.md` y `npm run noticias`: si cambias el flujo,
+  cambia también su SOUL y su rutina. Haz `git fetch` antes de tocar nada: publica en `main` por PR varias veces por semana.
 - Línea editorial: sólo avances prometedores contrastados en ≥2 fuentes; nada que deje mal al cannabis. Sin publicidad
   ni enlaces de afiliado (decisión de Saf, 2026-11-28).
 

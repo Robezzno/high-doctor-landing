@@ -1,12 +1,19 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 
 import { blogT } from '../../i18n/blog';
-import { NEWS_CATEGORIES, type NewsCategory, type NewsLang } from './schema';
+import {
+  findMissingTranslations,
+  NEWS_CATEGORIES,
+  NEWS_LANGS,
+  NEWS_ROUTES,
+  type NewsCategory,
+  type NewsLang,
+} from './schema';
 
 /** Posts por página del listado (contrato del prompt 05). */
 export const POSTS_PER_PAGE = 12;
 
-export { NEWS_CATEGORIES };
+export { NEWS_CATEGORIES, NEWS_LANGS, NEWS_ROUTES };
 export type { NewsCategory, NewsLang };
 
 /** Entrada de la colección `news`. */
@@ -16,17 +23,21 @@ export type NewsEntry = CollectionEntry<'news'>;
 /* Rutas                                                               */
 /* ------------------------------------------------------------------ */
 
-/**
- * El blog vive en `/noticias/` (ES) y `/en/news/` (EN). El resto de idiomas de
- * la web no tienen blog propio y enlazan a la versión EN.
- */
+/** Idiomas cuyo blog cuelga de `/<lang>/<base>/` (las rutas dinámicas `[lang]/[section]`). */
+export const PREFIXED_NEWS_LANGS = NEWS_LANGS.filter((lang) => lang !== 'es' && lang !== 'en');
+
+/** Segmento de la base bajo el prefijo de idioma: `nachrichten` para `/de/nachrichten/`. */
+export function newsSection(lang: NewsLang): string {
+  return NEWS_ROUTES[lang].base.split('/').filter(Boolean).at(-1) ?? '';
+}
+
 export function blogBase(lang: NewsLang): string {
-  return lang === 'es' ? '/noticias/' : '/en/news/';
+  return NEWS_ROUTES[lang].base;
 }
 
 /** Segmento de idioma para las rutas auxiliares: `/noticias/pagina/2/` vs `/en/news/page/2/`. */
 function segments(lang: NewsLang): { page: string; category: string } {
-  return lang === 'es' ? { page: 'pagina', category: 'categoria' } : { page: 'page', category: 'category' };
+  return NEWS_ROUTES[lang];
 }
 
 /** `/noticias/<slug>/` o `/en/news/<slug>/`. */
@@ -79,20 +90,43 @@ export function slugOf(entry: NewsEntry): string {
 /** En build no se publican borradores; en `astro dev` sí, para poder revisarlos. */
 const includeDrafts = import.meta.env.DEV;
 
-/** Posts publicados de un idioma, del más reciente al más antiguo. */
-export async function getPosts(lang: NewsLang): Promise<NewsEntry[]> {
-  const entries = await getCollection(
-    'news',
-    (entry) => entry.data.lang === lang && (includeDrafts || !entry.data.draft),
-  );
-
+/**
+ * Todos los posts publicados (todos los idiomas), del más reciente al más antiguo.
+ *
+ * Aquí se aplica la regla de los 8 idiomas: si una noticia publicada no está en
+ * todos, el build se para con la lista de lo que falta. En `astro dev` sólo avisa,
+ * para poder ir escribiendo las traducciones.
+ */
+export async function getAllPosts(): Promise<NewsEntry[]> {
+  const entries = await getCollection('news', (entry) => includeDrafts || !entry.data.draft);
+  checkTranslations(entries);
   return entries.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 }
 
-/** Todos los posts (los dos idiomas), ordenados. */
-export async function getAllPosts(): Promise<NewsEntry[]> {
-  const entries = await getCollection('news', (entry) => includeDrafts || !entry.data.draft);
-  return entries.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+let translationsChecked = false;
+
+function checkTranslations(entries: NewsEntry[]): void {
+  if (translationsChecked) return;
+  const missing = findMissingTranslations(entries.map((entry) => entry.data));
+  if (missing.length === 0) {
+    translationsChecked = true;
+    return;
+  }
+  const detail = missing.map((item) => `  - ${item.translationKey}: falta ${item.missing.join(', ')}`).join('\n');
+  const message =
+    `Noticias sin todos los idiomas (cada translationKey tiene que estar en ${NEWS_LANGS.join(', ')}; ` +
+    `ver docs/CONTENIDO.md):\n${detail}`;
+  if (includeDrafts) {
+    console.warn(message);
+    translationsChecked = true;
+    return;
+  }
+  throw new Error(message);
+}
+
+/** Posts publicados de un idioma, del más reciente al más antiguo. */
+export async function getPosts(lang: NewsLang): Promise<NewsEntry[]> {
+  return (await getAllPosts()).filter((entry) => entry.data.lang === lang);
 }
 
 /** Un post por idioma y slug. */
@@ -101,11 +135,14 @@ export async function getPost(lang: NewsLang, slug: string): Promise<NewsEntry |
   return posts.find((post) => slugOf(post) === slug);
 }
 
-/** La versión del mismo post en el otro idioma (`translationKey`). */
-export async function getTranslation(entry: NewsEntry): Promise<NewsEntry | undefined> {
-  const other: NewsLang = entry.data.lang === 'es' ? 'en' : 'es';
-  const posts = await getPosts(other);
-  return posts.find((post) => post.data.translationKey === entry.data.translationKey);
+/** Las versiones del mismo post en cada idioma (`translationKey`), incluida la propia. */
+export async function getTranslations(entry: NewsEntry): Promise<Partial<Record<NewsLang, NewsEntry>>> {
+  const posts = await getAllPosts();
+  const versions: Partial<Record<NewsLang, NewsEntry>> = {};
+  for (const post of posts) {
+    if (post.data.translationKey === entry.data.translationKey) versions[post.data.lang] = post;
+  }
+  return versions;
 }
 
 /**
@@ -150,7 +187,16 @@ export async function getListing(
 /* Presentación                                                        */
 /* ------------------------------------------------------------------ */
 
-const locales: Record<NewsLang, string> = { es: 'es-ES', en: 'en-GB' };
+const locales: Record<NewsLang, string> = {
+  en: 'en-GB',
+  es: 'es-ES',
+  de: 'de-DE',
+  fr: 'fr-FR',
+  it: 'it-IT',
+  pt: 'pt-PT',
+  nl: 'nl-NL',
+  pl: 'pl-PL',
+};
 
 /** Fecha larga para el listado y el post. */
 export function formatDate(date: Date, lang: NewsLang): string {
@@ -191,5 +237,5 @@ export function isHealthPost(entry: NewsEntry): boolean {
 
 /** Enlace al blog que le corresponde a cada idioma de la web. */
 export function blogHrefForSiteLang(lang: string): string {
-  return lang === 'es' ? blogBase('es') : blogBase('en');
+  return (NEWS_LANGS as readonly string[]).includes(lang) ? blogBase(lang as NewsLang) : blogBase('en');
 }

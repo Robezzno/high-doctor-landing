@@ -11,11 +11,11 @@
  * - `thumb` → miniatura del listado: sólo cifra y etiqueta.
  * - `cover` → portada del post: horizontal cuando hay sitio.
  */
-import type { NewsFigure as Figure } from '../../lib/news/schema';
+import type { NewsFigure as Figure, NewsLang } from '../../lib/news/schema';
 
 interface Props {
   figure: Figure;
-  lang: 'es' | 'en';
+  lang: NewsLang;
   category: string;
   categoryText: string;
   variant?: 'card' | 'teaser' | 'thumb' | 'cover';
@@ -25,7 +25,9 @@ interface Props {
 
 const { figure, lang, category, categoryText, variant = 'card', transitionName } = Astro.props;
 
-const percent = (value: number) => (lang === 'es' ? `${Math.round(value)} %` : `${Math.round(value)}%`);
+// «56 %» con espacio en casi todos los idiomas; «56%» en EN y NL.
+const percent = (value: number) =>
+  lang === 'en' || lang === 'nl' ? `${Math.round(value)}%` : `${Math.round(value)} %`;
 const rows = variant === 'thumb' || variant === 'teaser' ? [] : figure.datos.slice(0, 3);
 ---
 

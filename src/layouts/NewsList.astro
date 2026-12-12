@@ -11,6 +11,7 @@ import {
   blogBase,
   categoryUrl,
   getListing,
+  NEWS_LANGS,
   ogImagePath,
   pageUrl,
   rssUrl,
@@ -18,7 +19,7 @@ import {
   type NewsCategory,
   type NewsLang,
 } from '../lib/news';
-import type { Lang } from '../i18n';
+import { langPath, type Lang } from '../i18n';
 
 interface Props {
   lang: NewsLang;
@@ -36,28 +37,21 @@ const showFeatured = !category && currentPage === 1 && posts.length > 0;
 const featured = showFeatured ? posts[0] : undefined;
 const rest = showFeatured ? posts.slice(1) : posts;
 
-/* hreflang: el blog sólo existe en ES y EN; el resto de idiomas apuntan a EN. */
+/* hreflang: el mismo listado en los 8 idiomas. */
 const equivalent = (target: NewsLang) => {
   if (!category) return currentPage === 1 ? blogBase(target) : pageUrl(target, currentPage);
   return currentPage === 1 ? categoryUrl(target, category) : pageUrl(target, currentPage, category);
 };
 
 const alternates = [
-  { lang: 'es', href: new URL(equivalent('es'), Astro.site).href },
-  { lang: 'en', href: new URL(equivalent('en'), Astro.site).href },
+  ...NEWS_LANGS.map((target) => ({ lang: target, href: new URL(equivalent(target), Astro.site).href })),
   { lang: 'x-default', href: new URL(equivalent('en'), Astro.site).href },
 ];
 
-const langHrefs = {
-  es: blogBase('es'),
-  en: blogBase('en'),
-  de: blogBase('en'),
-  fr: blogBase('en'),
-  it: blogBase('en'),
-  pt: blogBase('en'),
-  nl: blogBase('en'),
-  pl: blogBase('en'),
-} as Record<Lang, string>;
+const langHrefs = Object.fromEntries(NEWS_LANGS.map((target) => [target, equivalent(target)])) as Record<
+  Lang,
+  string
+>;
 
 const title =
   currentPage > 1
@@ -77,7 +71,7 @@ const title =
     lang={lang}
     solid
     current="news"
-    sectionBase={lang === 'es' ? '/es/' : '/'}
+    sectionBase={langPath(lang)}
     langHrefs={langHrefs}
   />
 

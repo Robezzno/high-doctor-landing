@@ -54,8 +54,8 @@ alternates.push({ lang: 'x-default', href: abs(evidenceTopicPath('en', id)) });
 const langHrefs = Object.fromEntries(evidenceAlternates(id).map((item) => [item.lang, item.path]));
 
 // Noticias del blog que tratan este tema (campo `evidencia` de la noticia).
-// El blog sólo existe en ES y EN; el resto de idiomas enlaza las de EN.
-const newsLang = lang === 'es' ? 'es' : 'en';
+// Todas las noticias existen en los 8 idiomas: se enlazan las del idioma de la ficha.
+const newsLang = lang;
 const related = (await getPosts(newsLang)).filter((post) => post.data.evidencia?.includes(id)).slice(0, 3);
 
 const others = otherTopics(id);

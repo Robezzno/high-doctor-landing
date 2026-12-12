@@ -22,6 +22,12 @@ import { Resvg } from '@resvg/resvg-js';
 import satori from 'satori';
 import sharp from 'sharp';
 
+import { blogT } from '../src/i18n/blog';
+import type { NewsLang } from '../src/lib/news/schema';
+
+/** Idioma de la tarjeta: los 8 del blog. */
+export type CardLang = NewsLang;
+
 /* ------------------------------------------------------------------ */
 /* Identidad visual (parametrizada)                                    */
 /* ------------------------------------------------------------------ */
@@ -109,6 +115,18 @@ export const FONTS = {
       { weight: 500, file: 'rubik/files/rubik-latin-500-normal.woff' },
     ],
   },
+  /**
+   * Latino extendido (ą, ł, ż… del polaco). Satori sólo usa un fichero por nombre y
+   * peso, así que va con otro nombre: es la reserva de cualquier letra que falte en `Rubik`.
+   */
+  ext: {
+    family: 'Rubik Ext',
+    files: [
+      { weight: 400, file: 'rubik/files/rubik-latin-ext-400-normal.woff' },
+      { weight: 500, file: 'rubik/files/rubik-latin-ext-500-normal.woff' },
+      { weight: 700, file: 'rubik/files/rubik-latin-ext-800-normal.woff' },
+    ],
+  },
 } as const;
 
 /**
@@ -124,7 +142,7 @@ export const CHARACTER_DATA_URI: string | undefined = undefined;
 
 /** Datos mínimos que necesita la plantilla. */
 export interface CardContent {
-  lang: 'es' | 'en';
+  lang: CardLang;
   slug: string;
   title: string;
   /** Frase gancho (`instagramHook`). Si falta se usa el título. */
@@ -189,19 +207,23 @@ function hookFontSize(text: string, variant: 'social' | 'og'): number {
   return 62;
 }
 
-const CATEGORY_LABELS: Record<string, { es: string; en: string }> = {
-  investigacion: { es: 'Investigación', en: 'Research' },
-  salud: { es: 'Salud', en: 'Health' },
-  legislacion: { es: 'Legislación', en: 'Legislation' },
-  cultura: { es: 'Cultura', en: 'Culture' },
-  fundacion: { es: 'Fundación', en: 'Foundation' },
-  eventos: { es: 'Eventos', en: 'Events' },
-};
-
 /** Etiqueta de espécimen: la categoría en mayúsculas, en el idioma del post. */
-export function categoryLabelFor(category: string, lang: 'es' | 'en'): string {
-  return CATEGORY_LABELS[category]?.[lang] ?? category.replace(/-/g, ' ');
+export function categoryLabelFor(category: string, lang: CardLang): string {
+  const labels = blogT(lang).categories as Record<string, string>;
+  return labels[category] ?? category.replace(/-/g, ' ');
 }
+
+/** Lema de la tarjeta sin gráfico, en el idioma del post. */
+const TAGLINES: Record<CardLang, string> = {
+  en: 'Research · Education · Culture',
+  es: 'Investigación · Educación · Cultura',
+  de: 'Forschung · Bildung · Kultur',
+  fr: 'Recherche · Éducation · Culture',
+  it: 'Ricerca · Educazione · Cultura',
+  pt: 'Investigação · Educação · Cultura',
+  nl: 'Onderzoek · Educatie · Cultuur',
+  pl: 'Badania · Edukacja · Kultura',
+};
 
 /** Fecha corta y neutra (2026·10·01), independiente del idioma. */
 function formatCardDate(date: Date): string {
@@ -237,7 +259,7 @@ function resolveFontPath(file: string): string {
 export function loadFonts(): Promise<LoadedFont[]> {
   fontsPromise ??= (async () => {
     const fonts: LoadedFont[] = [];
-    for (const group of [FONTS.serif, FONTS.mono]) {
+    for (const group of [FONTS.serif, FONTS.mono, FONTS.ext]) {
       for (const { weight, file } of group.files) {
         const buffer = await readFile(resolveFontPath(file));
         fonts.push({
@@ -438,10 +460,10 @@ function footerRow(
   );
 }
 
-/** Porcentaje con la convención de cada idioma: «56 %» en ES, «56%» en EN. */
-function formatPercent(value: number, lang: 'es' | 'en'): string {
+/** Porcentaje con la convención de cada idioma: «56 %» en ES, DE, FR…; «56%» en EN y NL. */
+function formatPercent(value: number, lang: CardLang): string {
   const rounded = Math.round(value);
-  return lang === 'es' ? `${rounded}\u00A0%` : `${rounded}%`;
+  return lang === 'en' || lang === 'nl' ? `${rounded}%` : `${rounded}\u00A0%`;
 }
 
 /** Tamaño de la cifra grande según su longitud. */
@@ -461,7 +483,7 @@ function figureValueSize(text: string, variant: 'social' | 'og'): number {
 function figureRow(
   row: CardFigure['datos'][number],
   palette: CardPalette,
-  lang: 'es' | 'en',
+  lang: CardLang,
   variant: 'social' | 'og',
 ): Node {
   const textSize = variant === 'og' ? 17 : 28;
@@ -523,7 +545,7 @@ function figureRow(
 function figureBlock(
   figure: CardFigure,
   palette: CardPalette,
-  lang: 'es' | 'en',
+  lang: CardLang,
   variant: 'social' | 'og',
 ): Node {
   const valueSize = figureValueSize(figure.cifra, variant);
@@ -729,9 +751,7 @@ function buildMarkup(content: CardContent, variant: 'social' | 'og'): Node {
                   lineHeight: 1.4,
                   color: palette.muted,
                 },
-                content.lang === 'es'
-                  ? 'Investigación · Educación · Cultura'
-                  : 'Research · Education · Culture',
+                TAGLINES[content.lang] ?? TAGLINES.en,
               ),
               molecule(palette, variant === 'og' ? 190 : 300),
             ],

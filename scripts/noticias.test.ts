@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { avisosDeFuente, camposSinComillas, claveFuente, comprobarConjunto, comprobarNoticia, leerNoticia, parecido, plegarTitulo, queToca, tituloCommons } from './noticias-lib.mjs';
+import { APARTADOS, BASE_BLOG, IDIOMAS, avisosDeFuente, camposSinComillas, claveFuente, comprobarConjunto, comprobarNoticia, leerNoticia, parecido, plegarTitulo, queToca, tituloCommons } from './noticias-lib.mjs';
 import { Paro, publicar } from './noticias-publicar.mjs';
+import { NEWS_LANGS, NEWS_ROUTES } from '../src/lib/news/schema';
 
 const CUERPO = `Entrada de la noticia con el dato principal y quién lo firma.
 
@@ -124,12 +125,28 @@ describe('comprobar el conjunto', () => {
       .replace('El CBD alivia el dolor en un ensayo con placebo', `Titular distinto sobre ${slug.replace(/-/g, ' ')}`) + extra, CUERPO, 'es', slug),
     nueva: false,
   });
-  const par = (n: ReturnType<typeof noticia>) => ({ ...n, lang: 'en', slug: `${n.slug}-en`, datos: { ...n.datos, lang: 'en' } });
-  const conPares = (lista: ReturnType<typeof noticia>[]) => lista.flatMap((n) => [n, par(n)]);
+  const traducciones = (n: ReturnType<typeof noticia>) =>
+    IDIOMAS.filter((l) => l !== 'es').map((lang) => ({ ...n, lang, slug: `${n.slug}-${lang}`, datos: { ...n.datos, lang } }));
+  const conPares = (lista: ReturnType<typeof noticia>[]) => lista.flatMap((n) => [n, ...traducciones(n)]);
 
-  it('pide la versión en el otro idioma', () => {
+  it('pide la noticia en los 8 idiomas y dice cuáles faltan', () => {
     const r = comprobarConjunto([noticia()]);
-    expect(r.get('es/cbd-alivia-dolor-ensayo')?.join()).toMatch(/falta la versión en `en\/`/);
+    expect(r.get('es/cbd-alivia-dolor-ensayo')?.join()).toMatch(/faltan las versiones en `en\/`, `de\/`, `fr\/`, `it\/`, `pt\/`, `nl\/`, `pl\/`/);
+    const sinPolaco = conPares([noticia()]).filter((n) => n.lang !== 'pl');
+    expect(comprobarConjunto(sinPolaco).get('es/cbd-alivia-dolor-ensayo')?.join()).toMatch(/faltan las versiones en `pl\/`/);
+    expect(comprobarConjunto(conPares([noticia()])).size).toBe(0);
+  });
+
+  it('exige los mismos datos (fecha, categoría, foto, fuente) en cada idioma', () => {
+    const [es, ...resto] = conPares([noticia()]);
+    const otraFecha = resto.map((n) => (n.lang === 'de' ? { ...n, datos: { ...n.datos, date: '2026-11-27' } } : n));
+    expect(comprobarConjunto([es, ...otraFecha]).get('de/cbd-alivia-dolor-ensayo-de')?.join()).toMatch(/`date` no coincide con la versión en `es\/`/);
+  });
+
+  it('los idiomas y las rutas coinciden con los de la web', () => {
+    expect(IDIOMAS).toEqual([...NEWS_LANGS]);
+    expect(BASE_BLOG).toEqual(Object.fromEntries(NEWS_LANGS.map((l) => [l, NEWS_ROUTES[l].base])));
+    expect(Object.keys(APARTADOS).sort()).toEqual([...IDIOMAS].sort());
   });
 
   it('no deja repetir un tema reciente sin otra perspectiva declarada', () => {
@@ -210,11 +227,16 @@ describe('lista: avisar de una fuente ya usada', () => {
 
 describe('publicar una noticia de un tirón', () => {
   const KEY = 'cbd-pain-trial';
-  const FICHEROS = ['src/content/news/es/cbd-alivia-dolor.md', 'src/content/news/en/cbd-eases-pain.md', `src/assets/news/${KEY}.jpg`];
-  const noticias = [
-    { lang: 'es', slug: 'cbd-alivia-dolor', ruta: FICHEROS[0], datos: { translationKey: KEY, title: 'El CBD alivia el dolor', source: { url: 'https://doi.org/10.1000/ejemplo' } } },
-    { lang: 'en', slug: 'cbd-eases-pain', ruta: FICHEROS[1], datos: { translationKey: KEY, title: 'CBD eases pain' } },
-  ];
+  const SLUGS: Record<string, string> = {
+    en: 'cbd-eases-pain', es: 'cbd-alivia-dolor', de: 'cbd-lindert-schmerz', fr: 'cbd-soulage-douleur',
+    it: 'cbd-allevia-dolore', pt: 'cbd-alivia-dor', nl: 'cbd-verlicht-pijn', pl: 'cbd-lagodzi-bol',
+  };
+  const FICHEROS = [...IDIOMAS.map((l) => `src/content/news/${l}/${SLUGS[l]}.md`), `src/assets/news/${KEY}.jpg`];
+  const noticias = IDIOMAS.map((lang, i) => ({
+    lang, slug: SLUGS[lang], ruta: FICHEROS[i],
+    datos: { translationKey: KEY, title: lang === 'es' ? 'El CBD alivia el dolor' : `CBD ${lang}`, source: { url: 'https://doi.org/10.1000/ejemplo' } },
+  }));
+  const URLS = (['es', 'en', 'de', 'fr', 'it', 'pt', 'nl', 'pl'] as const).map((l) => `https://highdoctor.foundation${BASE_BLOG[l]}${SLUGS[l]}/`).join(' ');
 
   /** Repo y GitHub de mentira: responde a cada orden según `e` y apunta todo lo que se ejecuta. */
   function mundo(e: Record<string, unknown> = {}) {
@@ -258,7 +280,7 @@ describe('publicar una noticia de un tirón', () => {
   it('hace todo el camino, en orden, y acaba en PUBLICADA', async () => {
     const { m, lanzar } = mundo();
     const r = await lanzar();
-    expect(r.linea).toBe('PUBLICADA: https://highdoctor.foundation/noticias/cbd-alivia-dolor/ https://highdoctor.foundation/en/news/cbd-eases-pain/');
+    expect(r.linea).toBe(`PUBLICADA: ${URLS}`);
     const pasos = [
       'git fetch github main', `git checkout -b noticia/${KEY}`, 'npm run noticias -- comprobar', 'npm run check', 'npm test', 'npm run build',
       `git add -- ${FICHEROS.join(' ')}`, 'git -c user.name=Robezzno -c user.email=robezzno@gmail.com commit -m noticia: El CBD alivia el dolor',
@@ -320,12 +342,13 @@ describe('publicar una noticia de un tirón', () => {
 
   it('no dice PUBLICADA si la web no la sirve', async () => {
     const { lanzar } = mundo({ web: 404 });
-    await expect(lanzar()).rejects.toThrow(/la web todavía no la muestra \(ES 404, EN 404, listado no\)/);
+    await expect(lanzar()).rejects.toThrow(/la web todavía no la muestra \(ES 404, EN 404, DE 404, FR 404, IT 404, PT 404, NL 404, PL 404, listado no\)/);
   });
 
-  it('exige los dos ficheros y la foto', async () => {
+  it('exige un fichero por idioma (los 8) y la foto', async () => {
     const base = { key: KEY, existe: () => true, x: () => ({ ok: true, out: '' }), web: async () => ({ status: 200, texto: '' }), log: () => {} };
-    await expect(publicar({ ...base, noticias: [noticias[0]] })).rejects.toThrow(/exactamente uno en cada carpeta/);
+    await expect(publicar({ ...base, noticias: noticias.filter((n) => n.lang === 'es' || n.lang === 'en') })).rejects.toThrow(/exactamente un fichero en cada carpeta de idioma .* no lo hay en de\/: 0, fr\/: 0, it\/: 0, pt\/: 0, nl\/: 0, pl\/: 0/);
+    await expect(publicar({ ...base, noticias: [...noticias, { ...noticias[2], slug: 'otra', ruta: 'src/content/news/de/otra.md' }] })).rejects.toThrow(/no lo hay en de\/: 2/);
     await expect(publicar({ ...base, noticias, existe: () => false })).rejects.toThrow(/falta la foto/);
     await expect(publicar({ ...base, noticias, key: 'Con Mayúsculas' })).rejects.toThrow(/falta el translationKey/);
     await expect(publicar({ ...base, noticias: [...noticias, { lang: 'es', slug: 'rota', ruta: 'src/content/news/es/rota.md', error: 'YAML inválido: x', datos: {} }] })).rejects.toThrow(/rota\.md no se puede leer \(YAML inválido/);

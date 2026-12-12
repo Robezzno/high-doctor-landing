@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { createNewsSchema, newsSchema } from './schema';
+import { createNewsSchema, findMissingTranslations, NEWS_LANGS, newsSchema } from './schema';
 
 /** Post mínimo válido, escrito por el equipo. */
 const equipoPost = {
@@ -68,7 +68,13 @@ describe('esquema de la colección news', () => {
 
   it('rechaza una categoría o un idioma que no están en el enum', () => {
     expect(newsSchema.safeParse({ ...equipoPost, category: 'deportes' }).success).toBe(false);
-    expect(newsSchema.safeParse({ ...equipoPost, lang: 'de' }).success).toBe(false);
+    expect(newsSchema.safeParse({ ...equipoPost, lang: 'ru' }).success).toBe(false);
+  });
+
+  it('acepta los 8 idiomas de la web', () => {
+    for (const lang of NEWS_LANGS) {
+      expect(newsSchema.safeParse({ ...equipoPost, lang }).success).toBe(true);
+    }
   });
 
   it('rechaza un estado de Instagram desconocido', () => {
@@ -98,5 +104,23 @@ describe('esquema de la colección news', () => {
     const coverCredit = { autor: 'Ana', licencia: 'CC BY 4.0', url: 'https://commons.wikimedia.org/wiki/File:X.jpg' };
     expect(newsSchema.safeParse({ ...equipoPost, coverCredit }).success).toBe(true);
     expect(newsSchema.safeParse({ ...equipoPost, coverCredit: { ...coverCredit, url: 'no-es-url' } }).success).toBe(false);
+  });
+});
+
+describe('findMissingTranslations', () => {
+  it('no devuelve nada si cada noticia está en los 8 idiomas', () => {
+    const posts = NEWS_LANGS.map((lang) => ({ lang, translationKey: 'a' }));
+    expect(findMissingTranslations(posts)).toEqual([]);
+  });
+
+  it('lista los idiomas que le faltan a cada noticia', () => {
+    const posts = [
+      ...NEWS_LANGS.map((lang) => ({ lang, translationKey: 'completa' })),
+      { lang: 'es' as const, translationKey: 'coja' },
+      { lang: 'en' as const, translationKey: 'coja' },
+    ];
+    expect(findMissingTranslations(posts)).toEqual([
+      { translationKey: 'coja', missing: ['de', 'fr', 'it', 'pt', 'nl', 'pl'] },
+    ]);
   });
 });

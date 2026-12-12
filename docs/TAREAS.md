@@ -2,6 +2,19 @@
 
 > **Proyecto en pausa (2026-11-12).** El publicador automático y la documentación interna viven en el repo **privado** `Robezzno/high-doctor-publicador` (ver su `COMO-SEGUIR.md`). Este repo es público y sólo contiene la web.
 
+## Noticias en los 8 idiomas (2026-12-12)
+Encargo de Saf: «hay noticias que no salen en todos los idiomas; ofrecer la noticia siempre en el idioma del visitante; el agente Hermes de churflix tiene que publicarlas siempre en los idiomas de la web».
+- Diagnóstico: el blog sólo existía en ES y EN; DE/FR/IT/PT/NL/PL enseñaban las noticias en inglés y su menú llevaba a `/en/news/`. Hermes (`npm run noticias`), su metodología, Pages CMS y el bot sólo escribían ES+EN.
+- Hecho:
+  - [x] 18 noticias publicadas traducidas a DE/FR/IT/PT/NL/PL (108 ficheros; cifras comprobadas con script contra el EN: 0 diferencias). Apartados fijos unificados por idioma.
+  - [x] Web: `NEWS_LANGS` = 8, rutas `/de/nachrichten/`, `/fr/actualites/`, `/it/notizie/`, `/pt/noticias/`, `/nl/nieuws/`, `/pl/aktualnosci/` (+ paginación, categorías, RSS), textos del blog en 8, portada/fichas/menú/pie/404 en el idioma de la página, hreflang de los 8, tarjetas sociales con letras polacas.
+  - [x] Regla: si una noticia publicada no está en los 8 idiomas, el build falla con la lista (`findMissingTranslations`). Probado quitando una traducción.
+  - [x] Idioma del visitante: cualquier página lleva a su equivalente en el idioma elegido en el selector (se guarda) o, la primera vez que se entra por una página en inglés, en el del navegador. Probado con Playwright (6 casos).
+  - [x] Herramienta de Hermes: `comprobar` exige los 8 y los mismos datos; `publicar` exige 8 ficheros + foto y verifica las 8 URL (`PUBLICADA: es en de fr it pt nl pl`); `comprobar-produccion` mira las 8. Metodología, CONTENIDO, CLAUDE.md y Pages CMS (8 colecciones) al día.
+  - [x] vitest 182, astro check 0 errores, build 329 páginas, qa:links OK (331 páginas), e2e+axe 47/47.
+  - [ ] Publicar (merge del PR) y cambiar a la vez el SOUL (`~/.hermes/harness/highdoctor.md` + `hermes-agentes montar highdoctor`) y la rutina `publicar-highdoctor` de Hermes en churflix.
+- Sin tocar: el bot `bot/` (apagado, sin LLM) sigue escribiendo ES+EN; si se reactiva, tiene que escribir los 8 (aviso en `bot/README.md`).
+
 ## CLAUDE.md del proyecto
 - 2026-11-21: `CLAUDE.md` en la raíz (69 líneas): qué es, ramas (`main` = producción; `rediseno-v3` ya mergeada, mismo commit), comandos, publicación, bot, Instagram y token, mapa y qué no tocar. Comandos comprobados: `npm test` 139/139, `npm run check` 0 errores, `npm run build` 65 páginas, `qa:links` OK, `test:e2e` 41/41, `i18n:check` OK, bot `npm test` 97/97 y `typecheck` OK. Sin probar a propósito: deploy (publica), workflows de Instagram y `bot npm run dry-run` (necesita token de LLM).
 

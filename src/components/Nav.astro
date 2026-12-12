@@ -3,6 +3,7 @@ import logoText from '../assets/brand/logo-text.svg';
 import { showSection, socialLinks } from '../config/site';
 import { languages, langPath, t, type Lang } from '../i18n';
 import { evidenceHubPath } from '../lib/evidence';
+import { blogHrefForSiteLang } from '../lib/news';
 
 interface Props {
   lang: Lang;
@@ -36,8 +37,8 @@ const langNames: Record<Lang, string> = {
   pl: 'Polski',
 };
 
-/** El blog sólo existe en ES (`/noticias/`) y EN (`/en/news/`). */
-const newsHref = lang === 'es' ? '/noticias/' : '/en/news/';
+/** Blog del idioma (`/noticias/`, `/en/news/`, `/de/nachrichten/`…). */
+const newsHref = blogHrefForSiteLang(lang);
 const section = (id: string) => `${sectionBase}#${id}`;
 
 const navItems = [
