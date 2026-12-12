@@ -2,7 +2,7 @@
 
 > **Proyecto en pausa (2026-11-12).** El publicador automático y la documentación interna viven en el repo **privado** `Robezzno/high-doctor-publicador` (ver su `COMO-SEGUIR.md`). Este repo es público y sólo contiene la web.
 
-## Noticias en los 8 idiomas (2026-12-12)
+## Noticias en los 8 idiomas (2026-12-12, PUBLICADO)
 Encargo de Saf: «hay noticias que no salen en todos los idiomas; ofrecer la noticia siempre en el idioma del visitante; el agente Hermes de churflix tiene que publicarlas siempre en los idiomas de la web».
 - Diagnóstico: el blog sólo existía en ES y EN; DE/FR/IT/PT/NL/PL enseñaban las noticias en inglés y su menú llevaba a `/en/news/`. Hermes (`npm run noticias`), su metodología, Pages CMS y el bot sólo escribían ES+EN.
 - Hecho:
@@ -13,7 +13,9 @@ Encargo de Saf: «hay noticias que no salen en todos los idiomas; ofrecer la not
   - [x] Herramienta de Hermes: `comprobar` exige los 8 y los mismos datos; `publicar` exige 8 ficheros + foto y verifica las 8 URL (`PUBLICADA: es en de fr it pt nl pl`); `comprobar-produccion` mira las 8. Metodología, CONTENIDO, CLAUDE.md y Pages CMS (8 colecciones) al día.
   - [x] vitest 182, astro check 0 errores, build 329 páginas, qa:links OK (331 páginas), e2e+axe 47/47.
   - [x] PR #22 (rama `feat/noticias-8-idiomas`), CI en verde. Revisión de código sin fallos graves.
-  - [ ] Publicar (merge del PR, pendiente del OK de Saf) y cambiar a la vez el SOUL (`~/.hermes/harness/highdoctor.md` + `hermes-agentes montar highdoctor`) y la rutina `publicar-highdoctor` de Hermes en churflix: script listo en `/tmp/hermes-8idiomas.py` de churflix (fuera del repo, que es público): hace copia de cada fichero y se puede repetir. Hay que hacerlo antes del lunes 10:35 (próxima publicación de Hermes).
+  - [x] Selector de idioma y lista del pie: en TODAS las secciones (también legales) llevan a la misma página en el idioma elegido. Auditadas las 329 páginas (5.248 enlaces, 0 fallos) y probado con clics reales.
+  - [x] PUBLICADO el 2026-12-12 (PR #22, deploy OK, URLs de los 8 blogs con 200 en producción).
+  - [x] Hermes (churflix): `~/.hermes/harness/highdoctor.md`, su `SOUL.md` y la rutina `publicar-highdoctor` piden y publican los 8 idiomas (copias `*.bak-20261212-*-8idiomas`; script en `~/.hermes/profiles/highdoctor/scripts/hermes-8idiomas-20261212.py`). Su clon al día y `npm run noticias -- comprobar` → «Todo correcto». Primera publicación con 8 idiomas: lunes 14-dic 10:35.
 - Sin tocar: el bot `bot/` (apagado, sin LLM) sigue escribiendo ES+EN; si se reactiva, tiene que escribir los 8 (aviso en `bot/README.md`).
 
 ## CLAUDE.md del proyecto
