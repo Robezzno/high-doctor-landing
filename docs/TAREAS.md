@@ -13,7 +13,7 @@ Encargo de Saf: «hay noticias que no salen en todos los idiomas; ofrecer la not
   - [x] Herramienta de Hermes: `comprobar` exige los 8 y los mismos datos; `publicar` exige 8 ficheros + foto y verifica las 8 URL (`PUBLICADA: es en de fr it pt nl pl`); `comprobar-produccion` mira las 8. Metodología, CONTENIDO, CLAUDE.md y Pages CMS (8 colecciones) al día.
   - [x] vitest 182, astro check 0 errores, build 329 páginas, qa:links OK (331 páginas), e2e+axe 47/47.
   - [x] PR #22 (rama `feat/noticias-8-idiomas`), CI en verde. Revisión de código sin fallos graves.
-  - [ ] Publicar (merge del PR, pendiente del OK de Saf) y cambiar a la vez el SOUL (`~/.hermes/harness/highdoctor.md` + `hermes-agentes montar highdoctor`) y la rutina `publicar-highdoctor` de Hermes en churflix: script listo en `/tmp/hermes-8idiomas.py` de churflix (copia en el repo: `scripts/hermes-8idiomas.py` no, va fuera del repo público); hace copia de cada fichero e idempotente. Hay que hacerlo antes del lunes 10:35 (próxima publicación de Hermes).
+  - [ ] Publicar (merge del PR, pendiente del OK de Saf) y cambiar a la vez el SOUL (`~/.hermes/harness/highdoctor.md` + `hermes-agentes montar highdoctor`) y la rutina `publicar-highdoctor` de Hermes en churflix: script listo en `/tmp/hermes-8idiomas.py` de churflix (fuera del repo, que es público): hace copia de cada fichero y se puede repetir. Hay que hacerlo antes del lunes 10:35 (próxima publicación de Hermes).
 - Sin tocar: el bot `bot/` (apagado, sin LLM) sigue escribiendo ES+EN; si se reactiva, tiene que escribir los 8 (aviso en `bot/README.md`).
 
 ## CLAUDE.md del proyecto
