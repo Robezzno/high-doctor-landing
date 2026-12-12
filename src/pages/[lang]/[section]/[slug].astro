@@ -1,23 +1,42 @@
 ---
-/** Ficha de un tema en los siete idiomas con prefijo (`/es/evidencia/cannabis-dolor-cronico/`…). */
+/**
+ * Páginas bajo `/<lang>/<sección>/<slug>/` en los idiomas con prefijo:
+ * - ficha de un tema de evidencia (`/es/evidencia/cannabis-dolor-cronico/`…);
+ * - noticia del blog (`/de/nachrichten/<slug>/`…), en los seis idiomas que no son ES ni EN.
+ */
 import EvidenceTopicPage from '../../../components/evidence/EvidenceTopicPage.astro';
+import NewsPost from '../../../layouts/NewsPost.astro';
 import { evidenceTopicIds, type EvidenceTopicId } from '../../../data/evidence';
 import { defaultLang, languages, type Lang } from '../../../i18n';
 import { evidenceContent } from '../../../lib/evidence';
+import { getPosts, newsSection, PREFIXED_NEWS_LANGS, slugOf, type NewsEntry } from '../../../lib/news';
 
-export function getStaticPaths() {
-  return languages
+export async function getStaticPaths() {
+  const evidence = languages
     .filter((lang) => lang !== defaultLang)
     .flatMap((lang) =>
       evidenceTopicIds.map((id) => ({
         params: { lang, section: evidenceContent[lang].base, slug: evidenceContent[lang].topics[id].slug },
-        props: { id },
+        props: { id, entry: undefined },
       })),
     );
+
+  const news = (
+    await Promise.all(
+      PREFIXED_NEWS_LANGS.map(async (lang) =>
+        (await getPosts(lang)).map((entry) => ({
+          params: { lang, section: newsSection(lang), slug: slugOf(entry) },
+          props: { id: undefined, entry },
+        })),
+      ),
+    )
+  ).flat();
+
+  return [...evidence, ...news];
 }
 
 const { lang } = Astro.params as { lang: Lang };
-const { id } = Astro.props as { id: EvidenceTopicId };
+const { id, entry } = Astro.props as { id?: EvidenceTopicId; entry?: NewsEntry };
 ---
 
-<EvidenceTopicPage lang={lang} id={id} />
+{entry ? <NewsPost entry={entry} /> : <EvidenceTopicPage lang={lang} id={id as EvidenceTopicId} />}

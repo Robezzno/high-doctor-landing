@@ -18,11 +18,10 @@ interface Props {
 
 const { lang } = Astro.props;
 
-/** EN y ES muestran su idioma; los otros seis, las noticias en EN. */
-const newsLang = lang === 'es' ? 'es' : 'en';
+/** Cada idioma enseña sus propias noticias (todas existen en los 8). */
+const newsLang = lang;
 const posts = (await getPosts(newsLang)).slice(0, 6);
 const blogHref = blogHrefForSiteLang(lang);
-const showLanguageNote = lang !== 'es' && lang !== 'en';
 ---
 
 {
@@ -32,7 +31,6 @@ const showLanguageNote = lang !== 'es' && lang !== 'en';
         <div class="news__head" data-reveal>
           <div class="head">
             <h2 id="news-title">{t(lang, 'home_news_title')}</h2>
-            {showLanguageNote && <p>{t(lang, 'home_news_note')}</p>}
           </div>
           <a class="link-arrow" href={blogHref}>
             {t(lang, 'v2_news_cta')}

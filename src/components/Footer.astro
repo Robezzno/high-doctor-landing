@@ -4,6 +4,7 @@ import { credits } from '../data/credits';
 import { legalPath } from '../data/legal';
 import { languages, langPath, t, type Lang } from '../i18n';
 import { evidenceHubPath } from '../lib/evidence';
+import { blogHrefForSiteLang } from '../lib/news';
 
 interface Props {
   lang: Lang;
@@ -12,13 +13,15 @@ interface Props {
    * en el blog y en las páginas legales apunta a la portada del idioma.
    */
   sectionBase?: string;
+  /** La misma página en cada idioma; sin ella, la lista de idiomas lleva a la portada de cada uno. */
+  langHrefs?: Partial<Record<Lang, string>>;
 }
 
-const { lang, sectionBase = '' } = Astro.props;
+const { lang, sectionBase = '', langHrefs } = Astro.props;
 
 const section = (id: string) => `${sectionBase}#${id}`;
 const showSocial = showSection('social');
-const newsHref = lang === 'es' ? '/noticias/' : '/en/news/';
+const newsHref = blogHrefForSiteLang(lang);
 
 const langNames: Record<Lang, string> = {
   en: 'English',
@@ -89,7 +92,7 @@ const year = new Date().getFullYear();
           languages.map((language) => (
             <li>
               <a
-                href={langPath(language)}
+                href={langHrefs?.[language] ?? langPath(language)}
                 hreflang={language}
                 lang={language}
                 aria-current={language === lang ? 'true' : undefined}

@@ -1,0 +1,38 @@
+---
+/**
+ * Rutas auxiliares del blog en los seis idiomas con prefijo:
+ * - paginación: `/de/nachrichten/seite/2/`;
+ * - filtro por categoría: `/de/nachrichten/kategorie/<cat>/`.
+ */
+import NewsList from '../../../../layouts/NewsList.astro';
+import {
+  getListing,
+  NEWS_CATEGORIES,
+  NEWS_ROUTES,
+  newsSection,
+  PREFIXED_NEWS_LANGS,
+  type NewsCategory,
+  type NewsLang,
+} from '../../../../lib/news';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of PREFIXED_NEWS_LANGS) {
+    const section = newsSection(lang);
+    const { page, category } = NEWS_ROUTES[lang];
+    const { totalPages } = await getListing(lang);
+    for (let n = 2; n <= totalPages; n += 1) {
+      paths.push({ params: { lang, section, segment: page, value: String(n) }, props: { page: n } });
+    }
+    for (const cat of NEWS_CATEGORIES) {
+      paths.push({ params: { lang, section, segment: category, value: cat }, props: { category: cat } });
+    }
+  }
+  return paths;
+}
+
+const { lang } = Astro.params as { lang: NewsLang };
+const { page, category } = Astro.props as { page?: number; category?: NewsCategory };
+---
+
+<NewsList lang={lang} page={page} category={category} />

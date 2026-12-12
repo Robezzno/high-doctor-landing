@@ -25,11 +25,42 @@ export const EVIDENCIA = ['pain', 'nausea', 'ms', 'epilepsy', 'sleep', 'anxiety'
 /** Ángulos que cuentan un estudio o informe: llevan la estructura fija completa. */
 export const ANGULOS_DE_ESTUDIO = ['ensayo-clinico', 'ciencia-basica', 'datos-reales', 'revision'];
 
+/**
+ * Idiomas de la web: TODA noticia publicada existe en los 8 (mismo
+ * `translationKey`). Tiene que coincidir con `NEWS_LANGS` de
+ * `src/lib/news/schema.ts` (lo comprueba un test).
+ */
+export const IDIOMAS = ['en', 'es', 'de', 'fr', 'it', 'pt', 'nl', 'pl'];
+
+/** Dónde se publica el blog de cada idioma (igual que `NEWS_ROUTES` en `src/lib/news/schema.ts`). */
+export const BASE_BLOG = {
+  en: '/en/news/',
+  es: '/noticias/',
+  de: '/de/nachrichten/',
+  fr: '/fr/actualites/',
+  it: '/it/notizie/',
+  pt: '/pt/noticias/',
+  nl: '/nl/nieuws/',
+  pl: '/pl/aktualnosci/',
+};
+
+/** URL pública de una noticia: `/de/nachrichten/<slug>/`… */
+export const rutaNoticia = (lang, slug) => `${BASE_BLOG[lang]}${slug}/`;
+
 /** Apartados fijos de una noticia sobre un estudio, por idioma. */
 export const APARTADOS = {
   es: ['Qué se hizo', 'Qué descubrió', 'Cómo leerlo', 'Por qué nos parece relevante'],
   en: ['What was done', 'What it found', 'How to read it', 'Why it matters to us'],
+  de: ['Was gemacht wurde', 'Was herauskam', 'Wie man es einordnet', 'Warum es uns wichtig ist'],
+  fr: ['Ce qui a été fait', 'Ce qui a été trouvé', 'Comment le lire', 'Pourquoi cela nous importe'],
+  it: ['Cosa è stato fatto', 'Cosa ha trovato', 'Come leggerlo', 'Perché ci interessa'],
+  pt: ['O que foi feito', 'O que se encontrou', 'Como interpretar', 'Porque nos importa'],
+  nl: ['Wat er is gedaan', 'Wat het opleverde', 'Hoe lees je dit', 'Waarom het ons raakt'],
+  pl: ['Co zrobiono', 'Co wykazano', 'Jak to czytać', 'Dlaczego to dla nas ważne'],
 };
+
+/** Frase final de cautela («…no es consejo médico») en cualquiera de los 8 idiomas. */
+const CAUTELA = /consejo m[ée]dico|medical advice|medizinische[nr]? (Rat|Beratung)|ärztliche[nr]? (Rat|Beratung)|conseil médical|avis médical|consiglio medico|parere medico|aconselhamento médico|conselho médico|medisch advies|porad\p{L}* (lekarsk|medyczn)\p{L}*/iu;
 
 /** Cuántas noticias atrás se mira para no repetir tema. */
 export const VENTANA_TEMA = 6;
@@ -206,10 +237,10 @@ export function comprobarNoticia(n, o = {}) {
     const puestos = [...cuerpo.matchAll(/^## (.+?)\s*$/gm)].map((m) => m[1]);
     const enOrden = fijos.every((t) => puestos.includes(t)) && fijos.map((t) => puestos.indexOf(t)).every((p, i, l) => i === 0 || p > l[i - 1]);
     if (!enOrden) estricto(`faltan los apartados fijos, con este texto exacto y en este orden: ${fijos.map((t) => `«## ${t}»`).join(', ')}`);
-    if (!/^> \S/m.test(cuerpo)) estricto('falta la frase destacada (una línea que empieza por `> `) dentro de «Cómo leerlo»');
+    if (!/^> \S/m.test(cuerpo)) estricto(`falta la frase destacada (una línea que empieza por \`> \`) dentro de «${fijos[2] ?? 'Cómo leerlo'}»`);
   }
   if (d.category === 'salud' || d.category === 'investigacion') {
-    if (!/consejo m[ée]dico|medical advice/i.test(cuerpo)) estricto('falta la frase final de cautela («…no es consejo médico» / «…not medical advice»)');
+    if (!CAUTELA.test(cuerpo)) estricto('falta la frase final de cautela («…no es consejo médico» / «…not medical advice», traducida en cada idioma)');
   }
   const enlaces = [...cuerpo.matchAll(/\]\((https?:\/\/[^)\s]+)/g)].map((m) => m[1]);
   if (d.source && texto(d.source.url) && !enlaces.some((u) => normalizaUrl(u) === normalizaUrl(d.source.url))) {
@@ -243,7 +274,7 @@ export function comprobarNoticia(n, o = {}) {
 }
 
 /**
- * Comprobaciones que necesitan ver todas las noticias: parejas ES/EN,
+ * Comprobaciones que necesitan ver todas las noticias: los 8 idiomas,
  * duplicados y variedad.
  * @param todas  noticias leídas `{ lang, slug, datos, nueva }`
  * @returns `Map<clave lang/slug, string[]>` de errores
@@ -256,23 +287,30 @@ export function comprobarConjunto(todas) {
   };
   const publicadas = todas.filter((n) => n.datos.draft !== true);
 
-  // Parejas ES/EN
-  for (const n of publicadas) {
-    const otra = n.lang === 'es' ? 'en' : 'es';
-    const gemelas = publicadas.filter((x) => x.lang === n.lang && x.datos.translationKey === n.datos.translationKey);
-    if (gemelas.length > 1) add(n, `\`translationKey: ${n.datos.translationKey}\` está repetido en \`${n.lang}/\``);
-    const par = publicadas.find((x) => x.lang === otra && x.datos.translationKey === n.datos.translationKey);
-    if (!par) {
-      add(n, `falta la versión en \`${otra}/\` con el mismo \`translationKey\``);
-      continue;
+  // Los 8 idiomas: misma noticia (translationKey) en cada carpeta, con los mismos datos.
+  const porClave = new Map();
+  for (const n of publicadas) porClave.set(n.datos.translationKey, [...(porClave.get(n.datos.translationKey) ?? []), n]);
+  for (const versiones of porClave.values()) {
+    for (const lang of IDIOMAS) {
+      const gemelas = versiones.filter((x) => x.lang === lang);
+      for (const n of gemelas.slice(1)) add(n, `\`translationKey: ${n.datos.translationKey}\` está repetido en \`${lang}/\``);
     }
-    for (const campo of ['date', 'category', 'cover', 'tema', 'angulo']) {
-      const a = campo === 'date' ? fechaIso(n.datos.date) : n.datos[campo];
-      const b = campo === 'date' ? fechaIso(par.datos.date) : par.datos[campo];
-      if (a !== b) add(n, `\`${campo}\` no coincide con la versión en \`${otra}/\` (${a} ≠ ${b})`);
+    // Referencia: la versión española (si falta, la inglesa o la primera).
+    const ref = versiones.find((x) => x.lang === 'es') ?? versiones.find((x) => x.lang === 'en') ?? versiones[0];
+    const faltan = IDIOMAS.filter((lang) => !versiones.some((x) => x.lang === lang));
+    if (faltan.length) {
+      add(ref, `faltan las versiones en ${faltan.map((l) => `\`${l}/\``).join(', ')} con el mismo \`translationKey\`: toda noticia se publica en los ${IDIOMAS.length} idiomas de la web`);
     }
-    if (normalizaUrl(n.datos.source?.url) !== normalizaUrl(par.datos.source?.url)) add(n, `\`source.url\` no coincide con la versión en \`${otra}/\``);
-    if (n.nueva && n.lang === 'en' && n.slug === par.slug) add(n, 'el nombre del fichero en inglés es igual que el español: tradúcelo (palabras en inglés)');
+    for (const n of versiones) {
+      if (n === ref) continue;
+      for (const campo of ['date', 'category', 'cover', 'tema', 'angulo']) {
+        const a = campo === 'date' ? fechaIso(n.datos.date) : n.datos[campo];
+        const b = campo === 'date' ? fechaIso(ref.datos.date) : ref.datos[campo];
+        if (a !== b) add(n, `\`${campo}\` no coincide con la versión en \`${ref.lang}/\` (${a} ≠ ${b})`);
+      }
+      if (normalizaUrl(n.datos.source?.url) !== normalizaUrl(ref.datos.source?.url)) add(n, `\`source.url\` no coincide con la versión en \`${ref.lang}/\``);
+      if (n.nueva && n.lang === 'en' && ref.lang === 'es' && n.slug === ref.slug) add(n, 'el nombre del fichero en inglés es igual que el español: tradúcelo (palabras en inglés)');
+    }
   }
 
   // Duplicados y variedad: se miran en español, que es la versión de referencia

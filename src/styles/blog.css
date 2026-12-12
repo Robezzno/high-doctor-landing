@@ -665,6 +665,20 @@
   color: var(--blog-accent);
 }
 
+.post-nav__langs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.post-nav__langs a {
+  display: inline-block;
+  min-width: 24px;
+  min-height: 24px;
+  text-align: center;
+}
+
 /* Relacionados */
 .related {
   margin-top: 64px;

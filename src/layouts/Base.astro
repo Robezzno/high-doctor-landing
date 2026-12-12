@@ -27,8 +27,12 @@ interface Alternate {
 interface Props {
   /** Idioma de la página. */
   lang: Lang;
-  /** Sólo en `/`: redirige una vez según el idioma del navegador. */
-  redirectBrowserLang?: boolean;
+  /**
+   * Lleva al visitante a la versión de esta página en su idioma (el que eligió
+   * en el selector o, la primera vez, el del navegador). Por defecto sí; la 404
+   * lo desactiva porque se adapta sola.
+   */
+  langRedirect?: boolean;
   /** Título de la pestaña y `og:title`. Por defecto, el de la home. */
   title?: string;
   /** `meta description` y `og:description`. */
@@ -37,7 +41,7 @@ interface Props {
   image?: string;
   /** `og:type`. */
   type?: 'website' | 'article';
-  /** `hreflang` a medida. El blog sólo existe en ES y EN. */
+  /** `hreflang` a medida (blog, fichas, legales). Por defecto, las portadas de cada idioma. */
   alternates?: Alternate[];
   /** Feed RSS del idioma, para el autodescubrimiento. */
   rss?: string;
@@ -49,7 +53,7 @@ interface Props {
 
 const {
   lang,
-  redirectBrowserLang = false,
+  langRedirect = true,
   title: customTitle,
   description: customDescription,
   image,
@@ -87,6 +91,13 @@ const alternates: Alternate[] =
     lang: language,
     href: absolute(langPath(language)),
   }));
+
+// Equivalentes de esta página en cada idioma (ruta), para llevar al visitante al suyo.
+const langTargets = Object.fromEntries(
+  alternates
+    .filter((alternate) => (languages as readonly string[]).includes(alternate.lang))
+    .map((alternate) => [alternate.lang, new URL(alternate.href).pathname]),
+);
 
 // Sin imagen propia, la de la marca (1200×630) para que ninguna página
 // se comparta sin imagen.
@@ -181,30 +192,60 @@ const imageUrl = absolute(image ?? '/og-default.jpg');
     </script>
 
     {
-      redirectBrowserLang && (
-        <script is:inline>
-          // Primera visita a `/`: si el navegador está en otro idioma soportado,
-          // se redirige una sola vez y se guarda la preferencia. Nunca bloquea la carga.
-          // No lleva `data-astro-rerun`: sólo debe decidir en una carga completa,
-          // no al volver a `/` desde el blog con el router.
+      langRedirect && (
+        <script is:inline define:vars={{ langTargets, pageLang: lang, supported: languages }}>
+          // Idioma del visitante, en una carga completa (no en la navegación del router):
+          // 1. Si ya eligió idioma (selector o visita anterior) y esta página existe en
+          //    ese idioma, se le lleva a esa versión.
+          // 2. Primera visita: si entra por una página en inglés (la de por defecto) y
+          //    su navegador está en otro idioma de la web, se le lleva a la suya; si entra
+          //    por una página en otro idioma, se respeta ese idioma.
+          // Nunca bloquea la carga: sin localStorage se queda donde está.
           (function () {
             try {
-              if (localStorage.getItem('preferredLang')) return;
-              var supported = ['es', 'de', 'fr', 'it', 'pt', 'nl', 'pl'];
-              var lang = (navigator.language || '').slice(0, 2).toLowerCase();
-              if (supported.indexOf(lang) === -1) {
-                localStorage.setItem('preferredLang', 'en');
-                return;
+              var pref = localStorage.getItem('preferredLang');
+              if (!pref || supported.indexOf(pref) === -1) {
+                var detected = 'en';
+                var candidates = navigator.languages || [navigator.language || 'en'];
+                for (var i = 0; i < candidates.length; i++) {
+                  var code = String(candidates[i] || '').slice(0, 2).toLowerCase();
+                  if (supported.indexOf(code) !== -1) {
+                    detected = code;
+                    break;
+                  }
+                }
+                pref = pageLang === 'en' ? detected : pageLang;
+                localStorage.setItem('preferredLang', pref);
               }
-              localStorage.setItem('preferredLang', lang);
-              window.location.replace('/' + lang + '/');
+              var target = langTargets[pref];
+              if (pref !== pageLang && target && target !== window.location.pathname) {
+                window.location.replace(target + window.location.search + window.location.hash);
+              }
             } catch (e) {
-              /* Sin localStorage (modo privado, cookies bloqueadas): se queda en EN. */
+              /* Sin localStorage (modo privado, cookies bloqueadas): se queda en esta página. */
             }
           })();
         </script>
       )
     }
+
+    <script is:inline define:vars={{ supported: languages }}>
+      // Cualquier enlace a otro idioma (selector, pie, «leer en otro idioma») guarda
+      // la elección: a partir de ahí la web se abre siempre en ese idioma.
+      if (!window.__hdLangPick) {
+        window.__hdLangPick = true;
+        document.addEventListener('click', function (event) {
+          var link = event.target && event.target.closest ? event.target.closest('a[hreflang]') : null;
+          var code = link && link.getAttribute('hreflang');
+          if (!code || supported.indexOf(code) === -1) return;
+          try {
+            localStorage.setItem('preferredLang', code);
+          } catch (e) {
+            /* Sin localStorage: el enlace funciona igual. */
+          }
+        });
+      }
+    </script>
 
     <!-- Transiciones entre páginas: portada ↔ blog ↔ noticia con View
          Transitions. `fallback` cubre navegadores sin la API nativa. -->

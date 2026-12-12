@@ -17,7 +17,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSy
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { ANGULOS, LICENCIA_OK, VENTANA_TEMA, avisosDeFuente, comprobarConjunto, comprobarNoticia, leerNoticia, plegarTitulo, queToca, tituloCommons } from './noticias-lib.mjs';
+import { ANGULOS, IDIOMAS, LICENCIA_OK, VENTANA_TEMA, avisosDeFuente, comprobarConjunto, comprobarNoticia, leerNoticia, plegarTitulo, queToca, rutaNoticia, tituloCommons } from './noticias-lib.mjs';
 import { Paro, publicar } from './noticias-publicar.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -29,7 +29,8 @@ const hoy = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }
 
 function cargar() {
   const todas = [];
-  for (const lang of ['es', 'en']) {
+  for (const lang of IDIOMAS) {
+    if (!existsSync(join(NEWS, lang))) continue;
     for (const f of readdirSync(join(NEWS, lang)).filter((x) => x.endsWith('.md')).sort()) {
       const ruta = `src/content/news/${lang}/${f}`;
       const leida = leerNoticia(readFileSync(join(RAIZ, ruta), 'utf8'));
@@ -80,7 +81,10 @@ async function comprobar(args) {
   let nErrores = 0;
   const informe = [];
 
-  for (const n of todas) n.nueva = todasEstrictas || base.es(n.ruta);
+  // Nueva = noticia que no estaba publicada en ningún idioma. Traducir una ya
+  // publicada a otro idioma no la convierte en nueva (conserva su fecha).
+  const clavesPublicadas = new Set(todas.filter((n) => !n.error && !base.es(n.ruta)).map((n) => n.datos.translationKey));
+  for (const n of todas) n.nueva = todasEstrictas || (base.es(n.ruta) && !clavesPublicadas.has(n.datos?.translationKey));
   const deConjunto = comprobarConjunto(todas.filter((n) => !n.error));
 
   for (const n of todas) {
@@ -143,8 +147,8 @@ function lista(args) {
   const ultimas = esPublicadas.filter((n) => !base.es(n.ruta));
 
   // Primera línea: qué hacer ahora.
-  if (sinPublicar.length) console.log(`AHORA: tienes sin publicar «${sinPublicar[0].datos.translationKey}». Cuando estén sus dos ficheros y la foto: npm run noticias -- publicar ${sinPublicar[0].datos.translationKey}`);
-    else console.log('AHORA: elige una noticia que no esté en los PROHIBIDOS de abajo, escribe tus dos ficheros y su foto, y publícala con: npm run noticias -- publicar <translationKey>');
+  if (sinPublicar.length) console.log(`AHORA: tienes sin publicar «${sinPublicar[0].datos.translationKey}». Cuando estén sus 8 ficheros (uno por idioma: ${IDIOMAS.join(', ')}) y la foto: npm run noticias -- publicar ${sinPublicar[0].datos.translationKey}`);
+    else console.log(`AHORA: elige una noticia que no esté en los PROHIBIDOS de abajo, escribe sus 8 ficheros (uno por idioma: ${IDIOMAS.join(', ')}) y su foto, y publícala con: npm run noticias -- publicar <translationKey>`);
     const iFuente = args.indexOf('--fuente');
   const fuentes = [...sinPublicar.map((n) => n.datos.source?.url), iFuente >= 0 ? args[iFuente + 1] : null].filter(Boolean);
   for (const url of new Set(fuentes)) for (const a of avisosDeFuente(url, ultimas)) console.log(`AVISO FUENTE (${url}): ${a}`);
@@ -240,7 +244,7 @@ async function foto(args) {
     writeFileSync(salida, await sharp(Buffer.from(await r.arrayBuffer())).resize({ width: 1600, withoutEnlargement: true }).jpeg({ quality: 80, mozjpeg: true }).toBuffer());
     const q = (t) => `'${t.replace(/'/g, "''")}'`;
     console.log(`Guardada en src/assets/news/${b}.jpg (${Math.round(statSync(salida).size / 1024)} KB). Ábrela y mírala antes de seguir.\n`);
-    console.log('Pega esto TAL CUAL en el frontmatter de las dos versiones (cambia sólo coverAlt, en su idioma):\n');
+    console.log('Pega esto TAL CUAL en el frontmatter de las 8 versiones (cambia sólo coverAlt, en su idioma):\n');
     console.log(`cover: '../../../assets/news/${b}.jpg'\ncoverAlt: 'DESCRIBE AQUÍ LO QUE SE VE EN LA FOTO'\ncoverCredit:\n  autor: ${q(x.autor)}\n  licencia: ${q(x.licencia)}\n  url: ${q(x.pagina)}`);
     return;
   }
@@ -258,19 +262,13 @@ async function comprobarProduccion(args) {
   const base = process.env.NOTICIAS_SITIO || 'https://highdoctor.foundation';
   const todas = cargar();
 
-  // Buscar los slugs real por idioma usando el translationKey
-  const esEntry = todas.find((n) => n.lang === 'es' && n.datos.translationKey === key);
-  const enEntry = todas.find((n) => n.lang === 'en' && n.datos.translationKey === key);
-
-  if (!esEntry || !enEntry) {
-    console.log('No se encontró la noticia con translationKey:', key);
-    console.log('ES entry:', esEntry ? 'sí' : 'no');
-    console.log('EN entry:', enEntry ? 'sí' : 'no');
+  // La página de la noticia en cada uno de los 8 idiomas (por su translationKey).
+  const paginas = IDIOMAS.map((lang) => [lang, todas.find((n) => n.lang === lang && n.datos.translationKey === key)]);
+  const faltan = paginas.filter(([, n]) => !n).map(([lang]) => lang);
+  if (faltan.length) {
+    console.log(`No se encontró la noticia ${key} en: ${faltan.join(', ')}`);
     process.exit(1);
   }
-
-  const esUrl = `${base}/noticias/${esEntry.slug}/`;
-  const enUrl = `${base}/en/news/${enEntry.slug}/`;
   const ua = 'noticias-check/1.0';
 
   async function extraerImagenes(html) {
@@ -318,7 +316,7 @@ async function comprobarProduccion(args) {
   }
 
   let todoOk = true;
-  for (const [lang, pagina] of [['es', esUrl], ['en', enUrl]]) {
+  for (const [lang, pagina] of paginas.map(([lang, n]) => [lang, `${base}${rutaNoticia(lang, n.slug)}`])) {
     console.log(`\n=== ${lang.toUpperCase()} === ${pagina}`);
     const r = await fetch(pagina, { headers: { 'user-agent': ua }, redirect: 'follow', signal: AbortSignal.timeout(15000) });
     if (r.status !== 200) {

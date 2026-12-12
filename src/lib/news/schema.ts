@@ -25,10 +25,35 @@ export const NEWS_CATEGORIES = [
 
 export type NewsCategory = (typeof NEWS_CATEGORIES)[number];
 
-/** Idiomas del blog. El resto de idiomas de la web enlazan a la versión EN. */
-export const NEWS_LANGS = ['es', 'en'] as const;
+/**
+ * Idiomas del blog: los mismos 8 de la web (`src/i18n/index.ts`). Cada noticia
+ * existe en todos (mismo `translationKey`); si falta alguno el build falla
+ * (`findMissingTranslations`).
+ */
+export const NEWS_LANGS = ['en', 'es', 'de', 'fr', 'it', 'pt', 'nl', 'pl'] as const;
 
 export type NewsLang = (typeof NEWS_LANGS)[number];
+
+/**
+ * Dónde vive el blog de cada idioma y cómo se llaman sus rutas auxiliares.
+ * ES y EN conservan sus URL de siempre (`/noticias/`, `/en/news/`); los otros
+ * seis cuelgan de su prefijo de idioma. No cambies una base ya publicada:
+ * rompe enlaces, tarjetas sociales y el RSS. `scripts/noticias-lib.mjs`
+ * (`BASE_BLOG`) repite las bases para la herramienta de publicar; un test
+ * comprueba que coinciden.
+ */
+export const NEWS_ROUTES: Record<NewsLang, { base: string; page: string; category: string }> = {
+  en: { base: '/en/news/', page: 'page', category: 'category' },
+  es: { base: '/noticias/', page: 'pagina', category: 'categoria' },
+  de: { base: '/de/nachrichten/', page: 'seite', category: 'kategorie' },
+  fr: { base: '/fr/actualites/', page: 'page', category: 'categorie' },
+  it: { base: '/it/notizie/', page: 'pagina', category: 'categoria' },
+  pt: { base: '/pt/noticias/', page: 'pagina', category: 'categoria' },
+  nl: { base: '/nl/nieuws/', page: 'pagina', category: 'categorie' },
+  pl: { base: '/pl/aktualnosci/', page: 'strona', category: 'kategoria' },
+};
+
+
 
 /** Estado de publicación en Instagram (lo consume el prompt 08). */
 export const INSTAGRAM_STATUSES = ['off', 'pending', 'published'] as const;
@@ -149,3 +174,26 @@ export function createNewsSchema<Cover extends z.ZodType = z.ZodString>(
 export const newsSchema = createNewsSchema();
 
 export type NewsData = z.infer<typeof newsSchema>;
+
+/**
+ * Comprueba que cada `translationKey` está en los 8 idiomas. Devuelve lo que
+ * falta (`[]` si está todo). Lo usa el build para que ninguna noticia salga
+ * sólo en algunos idiomas: el visitante la lee siempre en el suyo.
+ */
+export function findMissingTranslations(
+  posts: { lang: NewsLang; translationKey: string }[],
+): { translationKey: string; missing: NewsLang[] }[] {
+  const byKey = new Map<string, Set<NewsLang>>();
+  for (const post of posts) {
+    const langs = byKey.get(post.translationKey) ?? new Set<NewsLang>();
+    langs.add(post.lang);
+    byKey.set(post.translationKey, langs);
+  }
+  return [...byKey.entries()]
+    .map(([translationKey, langs]) => ({
+      translationKey,
+      missing: NEWS_LANGS.filter((lang) => !langs.has(lang)),
+    }))
+    .filter((item) => item.missing.length > 0)
+    .sort((a, b) => a.translationKey.localeCompare(b.translationKey));
+}

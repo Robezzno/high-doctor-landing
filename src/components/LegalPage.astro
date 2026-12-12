@@ -42,6 +42,9 @@ const alternates: { lang: string; href: string }[] = legalAlternates(doc).map((a
 }));
 alternates.push({ lang: 'x-default', href: new URL(legalPath('en', doc), site).href });
 
+// La misma página legal en cada idioma, para el selector y el pie.
+const langHrefs = Object.fromEntries(legalAlternates(doc).map((alternate) => [alternate.lang, alternate.href]));
+
 const updatedLabel = new Intl.DateTimeFormat(lang, {
   day: 'numeric',
   month: 'long',
@@ -66,7 +69,7 @@ const docsNav = LEGAL_DOCS.map((item) => ({
   alternates={alternates}
   type="website"
 >
-  <Nav lang={lang} sectionBase={langPath(lang)} solid />
+  <Nav lang={lang} sectionBase={langPath(lang)} solid langHrefs={langHrefs} />
 
   <main id="main" class="legal section--paper grain">
     <div class="container legal__inner">
@@ -130,7 +133,7 @@ const docsNav = LEGAL_DOCS.map((item) => ({
     </div>
   </main>
 
-  <Footer lang={lang} sectionBase={langPath(lang)} />
+  <Footer lang={lang} sectionBase={langPath(lang)} langHrefs={langHrefs} />
 </Base>
 
 <style>

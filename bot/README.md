@@ -29,7 +29,7 @@ sources.yml ──► fetch.ts ──► filter.ts ──► article.ts ──�
 4. **`write.ts`** pide el JSON al LLM, lo valida con Zod (1 reintento) y comprueba
    que no copie: si más del 15 % de los 8-gramas coinciden con el original, se
    reescribe una vez y, si vuelve a pasar, se descarta la noticia.
-5. **`publish.ts`** escribe `src/content/news/{es,en}/<slug>.md`, actualiza
+5. **`publish.ts`** escribe `src/content/news/{es,en}/<slug>.md` (**ojo:** desde el 2026-12-12 la web exige cada noticia en los 8 idiomas —en, es, de, fr, it, pt, nl, pl— o el build falla; si se reactiva el bot, tiene que escribir los 8), actualiza
    `state/seen.json` en el mismo commit y:
    - `BOT_MODE=review` → rama `noticia-bot/<slug>` + PR con la etiqueta
      `noticia-bot`.

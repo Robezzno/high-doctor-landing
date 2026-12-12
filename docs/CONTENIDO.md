@@ -5,7 +5,7 @@
 > cifras, foto, variedad de temas, procedimiento por PR y checklist. Este documento
 > es sólo el contrato técnico (esquema, rutas y lo que genera el build).
 
-Todo lo que se publica en `/noticias/` (ES) y `/en/news/` (EN) es un fichero Markdown
+Todo lo que se publica en el blog (8 idiomas: `/noticias/`, `/en/news/`, `/de/nachrichten/`…) es un fichero Markdown
 en `src/content/news/<lang>/<slug>.md`. Da igual quién lo escriba —tú a mano, Pages
 CMS (prompt 06), el bot (prompt 07)—: **este es el formato y el mismo flujo**.
 
@@ -21,11 +21,15 @@ src/content/news/es/nace-high-doctor-foundation.md   →  /noticias/nace-high-do
 src/content/news/en/high-doctor-foundation-launches.md →  /en/news/high-doctor-foundation-launches/
 ```
 
-- `<lang>`: `es` o `en`. El blog no existe en los otros seis idiomas: sus portadas
-  muestran las noticias en EN y enlazan a `/en/news/`.
+- `<lang>`: uno de los 8 idiomas de la web: `en`, `es`, `de`, `fr`, `it`, `pt`, `nl`, `pl`.
+  **Cada noticia existe en los 8** (mismo `translationKey`): si falta uno, el build
+  falla con la lista de lo que falta. URL por idioma: `/en/news/`, `/noticias/`,
+  `/de/nachrichten/`, `/fr/actualites/`, `/it/notizie/`, `/pt/noticias/`,
+  `/nl/nieuws/`, `/pl/aktualnosci/` (+ `<slug>/`). Las define `NEWS_ROUTES` en
+  `src/lib/news/schema.ts`.
 - `<slug>`: minúsculas, sin acentos ni signos, palabras separadas por `-`. El slug
   **no** se puede cambiar después de publicar (rompe enlaces y la imagen social).
-- El slug en ES y en EN puede ser distinto: lo que une las dos versiones es
+- El slug de cada idioma puede (y suele) ser distinto: lo que une las 8 versiones es
   `translationKey`.
 
 ## Campos
@@ -35,8 +39,8 @@ src/content/news/en/high-doctor-foundation-launches.md →  /en/news/high-doctor
 | `title` | texto | sí | ≤ 90 caracteres |
 | `summary` | texto | sí | ≤ 200 caracteres. Se usa en el listado, `og:description` y pie de Instagram |
 | `date` | fecha `AAAA-MM-DD` | sí | Ordena listados y RSS |
-| `lang` | `es` \| `en` | sí | Tiene que coincidir con la carpeta |
-| `translationKey` | texto | sí | Mismo valor en la versión ES y EN del mismo post |
+| `lang` | `en` \| `es` \| `de` \| `fr` \| `it` \| `pt` \| `nl` \| `pl` | sí | Tiene que coincidir con la carpeta |
+| `translationKey` | texto | sí | Mismo valor en las 8 versiones del mismo post (una por idioma) |
 | `category` | enum | sí | `investigacion`, `salud`, `legislacion`, `cultura`, `fundacion`, `eventos` |
 | `tema` | texto | no en el esquema; **sí en toda noticia nueva** | Tema en minúsculas con guiones (`sueno`). Sirve para no repetir temas (metodología, §2) |
 | `angulo` | enum | igual que `tema` | `ensayo-clinico`, `ciencia-basica`, `datos-reales`, `revision`, `regulacion`, `guia`, `fundacion` |
@@ -102,7 +106,7 @@ Notas de formato:
 
 - El cuerpo es Markdown estándar. Funcionan títulos (`##`, `###`), listas, citas,
   `**negritas**`, enlaces e imágenes locales.
-- En ES y EN: `translationKey` idéntico, `date` la misma y `category` la misma.
+- En los 8 idiomas: `translationKey` idéntico, `date` la misma y `category` la misma.
   Así el post se enlaza con su versión traducida y los relacionados coinciden.
 - El `instagram` por defecto (`pending`) hace que el post se publique en Instagram
   cuando se active el prompt 08. Para los posts de ejemplo se usa `off`.

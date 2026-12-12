@@ -1,7 +1,21 @@
 # Metodología de noticias — High Doctor Foundation
 
 Este documento es la **única norma** para publicar una noticia en
-`https://highdoctor.foundation/noticias/` (español) y `/en/news/` (inglés).
+`https://highdoctor.foundation`. La web tiene **8 idiomas** y **cada noticia se
+publica en los 8 a la vez**: el visitante la lee siempre en el suyo.
+
+| Idioma | Carpeta | URL de la noticia |
+|---|---|---|
+| Inglés | `src/content/news/en/` | `/en/news/<slug>/` |
+| Español | `src/content/news/es/` | `/noticias/<slug>/` |
+| Alemán | `src/content/news/de/` | `/de/nachrichten/<slug>/` |
+| Francés | `src/content/news/fr/` | `/fr/actualites/<slug>/` |
+| Italiano | `src/content/news/it/` | `/it/notizie/<slug>/` |
+| Portugués | `src/content/news/pt/` | `/pt/noticias/<slug>/` |
+| Neerlandés | `src/content/news/nl/` | `/nl/nieuws/<slug>/` |
+| Polaco | `src/content/news/pl/` | `/pl/aktualnosci/<slug>/` |
+
+Si falta uno de los 8 ficheros, **el build falla** y `publicar` no sigue.
 Vale igual para una persona que para un agente de IA. Si algo de aquí choca con
 otro documento, manda este.
 
@@ -24,7 +38,7 @@ lo comprueba una orden (`npm run noticias -- comprobar`): si esa orden dice
 7. **Toda noticia lleva foto real con licencia libre** de Wikimedia Commons, con
    su crédito. Nunca una imagen generada por IA. Nunca una foto «de internet».
 8. **Todo texto del frontmatter va entre comillas simples.** Sin excepción.
-9. **Siempre las dos versiones**, español e inglés, en el mismo PR.
+9. **Siempre las 8 versiones** (en, es, de, fr, it, pt, nl, pl) en el mismo PR. Nunca una noticia en sólo algunos idiomas.
 10. **Sin publicidad ni enlaces de afiliado.** Esta web no los lleva.
 11. **No se inventa nada**: ni URL, ni DOI, ni autores, ni fechas, ni citas.
 12. **Ante la duda, no se publica.** Un día sin noticia no es un problema; una
@@ -226,6 +240,17 @@ En inglés:
 This article is science communication, not medical advice. Source: Surname I. et al., *Journal Name*, 2026 ([doi:10.xxxx/yyyy](https://doi.org/10.xxxx/yyyy)).
 ```
 
+En los demás idiomas, la misma línea traducida (la comprobación busca estas palabras):
+
+| Idioma | Frase de cautela |
+|---|---|
+| de | `Dieser Artikel ist Wissenschaftskommunikation, keine medizinische Beratung. Quelle: …` |
+| fr | `Cet article est de la vulgarisation scientifique, pas un avis médical. Source : …` |
+| it | `Questo articolo è divulgazione scientifica, non un consiglio medico. Fonte: …` |
+| pt | `Este artigo é divulgação científica, não aconselhamento médico. Fonte: …` |
+| nl | `Dit artikel is wetenschapscommunicatie, geen medisch advies. Bron: …` |
+| pl | `Ten artykuł ma charakter popularnonaukowy i nie jest poradą medyczną. Źródło: …` |
+
 ---
 
 ## 4. Verificar cada cifra
@@ -257,7 +282,8 @@ Reglas:
   eran pocos participantes, si quien paga tiene interés.
 - **Repaso final:** relee la noticia buscando cada número y cada nombre propio,
   y localiza cada uno en la fuente. Los que no encuentres, fuera. Haz lo mismo
-  con la versión en inglés: las dos tienen que decir las mismas cifras.
+  con las otras 7 versiones: las 8 tienen que decir las mismas cifras (sólo cambia
+  el formato: coma decimal en es, de, fr, it, pt, nl y pl; punto en inglés).
 
 ---
 
@@ -303,6 +329,17 @@ exige):
 | `## Cómo leerlo` | `## How to read it` | Un párrafo con los límites, y debajo **una** frase destacada en una línea que empieza por `> ` |
 | `## Por qué nos parece relevante` | `## Why it matters to us` | Un párrafo: qué cambia para el lector y qué queda por estudiar |
 | *(línea final)* | | La frase de cautela y la cita con el enlace (apartado 3) |
+
+Los mismos cuatro apartados en los otros idiomas, también con este texto exacto:
+
+| Idioma | Apartado 1 | Apartado 2 | Apartado 3 | Apartado 4 |
+|---|---|---|---|---|
+| de | `## Was gemacht wurde` | `## Was herauskam` | `## Wie man es einordnet` | `## Warum es uns wichtig ist` |
+| fr | `## Ce qui a été fait` | `## Ce qui a été trouvé` | `## Comment le lire` | `## Pourquoi cela nous importe` |
+| it | `## Cosa è stato fatto` | `## Cosa ha trovato` | `## Come leggerlo` | `## Perché ci interessa` |
+| pt | `## O que foi feito` | `## O que se encontrou` | `## Como interpretar` | `## Porque nos importa` |
+| nl | `## Wat er is gedaan` | `## Wat het opleverde` | `## Hoe lees je dit` | `## Waarom het ons raakt` |
+| pl | `## Co zrobiono` | `## Co wykazano` | `## Jak to czytać` | `## Dlaczego to dla nas ważne` |
 
 Para `regulacion`, `guia` y `fundacion` los apartados son libres, pero hacen
 falta al menos tres `## `, y la entrada y la línea final son las mismas.
@@ -397,15 +434,15 @@ fichero. Es YAML, y **YAML se rompe con facilidad**.
 |---|---|---|
 | `title` | `'…'` | Máximo 90 caracteres |
 | `summary` | `'…'` | Máximo 200 |
-| `date` | `2026-11-28` | **La fecha de hoy.** Nunca futura. Igual en ES y EN |
+| `date` | `2026-11-28` | **La fecha de hoy.** Nunca futura. Igual en los 8 idiomas |
 | `lang` | `es` o `en` | El de la carpeta |
-| `translationKey` | `cbd-burning-mouth-syndrome-trial` | En inglés, idéntico en ES y EN |
-| `category` | una de 6 | `investigacion` (ciencia básica, registros), `salud` (ensayos en pacientes, guías), `legislacion`, `cultura`, `fundacion`, `eventos`. Igual en ES y EN |
-| `tema` | `dolor-cronico` | Ver apartado 2. Igual en ES y EN |
-| `angulo` | uno de 7 | Ver apartado 2. Igual en ES y EN |
+| `translationKey` | `cbd-burning-mouth-syndrome-trial` | En inglés, idéntico en los 8 idiomas |
+| `category` | una de 6 | `investigacion` (ciencia básica, registros), `salud` (ensayos en pacientes, guías), `legislacion`, `cultura`, `fundacion`, `eventos`. Igual en los 8 idiomas |
+| `tema` | `dolor-cronico` | Ver apartado 2. Igual en los 8 idiomas |
+| `angulo` | uno de 7 | Ver apartado 2. Igual en los 8 idiomas |
 | `perspectiva` | `'…'` | *Opcional.* Sólo si repites un tema reciente |
 | `tags` | lista | 3–5 |
-| `source` | `name: '…'` y `url: '…'` | Apartado 3. Misma URL en ES y EN |
+| `source` | `name: '…'` y `url: '…'` | Apartado 3. Misma URL en los 8 idiomas |
 | `cover` | `'../../../assets/news/<translationKey>.jpg'` | Exactamente esa ruta. El fichero tiene que existir |
 | `coverAlt` | `'…'` | En el idioma de la versión |
 | `coverCredit` | `autor`, `licencia`, `url` | Lo que imprime la orden `foto guardar`, sin tocar |
@@ -533,7 +570,7 @@ derivada), «fair use», «todos los derechos reservados» o licencia desconocid
 
    La deja en `src/assets/news/<translationKey>.jpg`, a 1600 px, y **escribe el
    bloque `cover` / `coverAlt` / `coverCredit` listo para pegar**. Pégalo tal
-   cual en las dos versiones y cambia sólo `coverAlt` (en su idioma).
+   cual en las 8 versiones y cambia sólo `coverAlt` (en su idioma).
 
 3. **Abre la imagen guardada y mírala.** Es obligatorio. Deséchala y busca otra si:
    - no tiene que ver con la noticia o es fea, oscura, borrosa o rara;
@@ -552,19 +589,26 @@ apunte a un fichero que no existe: el build falla.
 
 ---
 
-## 11. Versión en inglés
+## 11. Las otras 7 versiones (inglés y los demás idiomas)
 
-- Siempre en el mismo PR. Fichero en `src/content/news/en/`, con nombre **en
-  inglés** y distinto del español.
-- Idénticos en las dos: `date`, `translationKey`, `category`, `tema`, `angulo`,
-  `source`, `cover`, `coverCredit`, `evidencia`, `author`, `instagram` y todas
-  las **cifras**.
+- Siempre en el mismo PR: un fichero por idioma en `src/content/news/<idioma>/`
+  (en, de, fr, it, pt, nl, pl), además del español. El nombre del fichero va
+  **en ese idioma** (minúsculas, sin acentos ni diacríticos, con guiones); el del
+  inglés, distinto del español.
+- Idénticos en las 8: `date`, `translationKey`, `category`, `tema`, `angulo`,
+  `source`, `cover`, `coverCredit`, `evidencia`, `author`, `draft`, `instagram`
+  y todas las **cifras**.
 - Traducidos: `title`, `summary`, `tags`, `coverAlt`, `instagramHook`,
-  `grafico` (etiqueta y textos) y el cuerpo, con los apartados en inglés del
-  apartado 6.
-- Inglés natural, no palabra por palabra. Números a la inglesa (`5.6%`,
-  `3,744`). Ortografía británica o americana, pero la misma en todo el texto.
-- `lang: en`.
+  `grafico` (etiqueta y textos) y el cuerpo, con los apartados del apartado 6 en
+  ese idioma y la frase de cautela del apartado 3. Mismos límites de longitud en
+  todos los idiomas (`title` ≤ 90, `summary` ≤ 200…): si no cabe, se reescribe más
+  corto, no se corta.
+- Traducción natural, no palabra por palabra, desde el español o el inglés ya
+  revisados. Números con el formato de cada idioma (`5.6%` y `3,744` en inglés;
+  `5,6 %` y `3.744` en alemán, italiano, neerlandés; `3 744` en francés…).
+- `lang:` con el código del idioma.
+- Antes de publicar, comprueba que las 8 dicen las mismas cifras: busca cada
+  número del español en las otras 7.
 
 ---
 
@@ -596,30 +640,32 @@ npm run noticias -- foto buscar "<escena en inglés>"
 npm run noticias -- foto guardar "File:<nombre>.jpg" <translationKey>
 #    …y mirar la imagen guardada
 
-# 5. Escribir los dos ficheros
+# 5. Escribir los 8 ficheros (uno por idioma, mismo translationKey)
 #    src/content/news/es/<slug-en-español>.md
 #    src/content/news/en/<slug-en-inglés>.md
+#    src/content/news/de/<slug-en-alemán>.md   … y fr, it, pt, nl, pl
 
 # 6. Publicar: UNA sola orden hace todo lo demás
 npm run noticias -- publicar <translationKey>
 ```
 
 Esa orden comprueba (`comprobar`, `check`, `test`, `build`), hace el commit **sólo
-de los tres ficheros de la noticia**, sube la rama, abre el PR, espera al CI,
-fusiona, espera al despliegue, verifica las dos URL y el listado en producción y
+de los nueve ficheros de la noticia** (8 idiomas y la foto), sube la rama, abre el PR, espera al CI,
+fusiona, espera al despliegue, verifica las 8 URL y el listado en producción y
 deja `main` al día (también en Gitea). **No hagas esos pasos a mano ni esperes
 con `sleep`.**
 
 Mira **la última línea** de lo que imprime:
 
-- `PUBLICADA: <url es> <url en>` → hecho. Esas son las URL que das por buenas.
+- `PUBLICADA: <url es> <url en> <url de> <url fr> <url it> <url pt> <url nl> <url pl>`
+  → hecho. Esas son las URL que das por buenas.
 - `NO PUBLICADA: <motivo>` → la noticia **no está publicada**: dilo tal cual, no
   digas que está hecha. El motivo dice qué arreglar; arréglalo y **repite la
   misma orden** (retoma donde se quedó: no duplica ramas ni PR).
 
 Normas del procedimiento:
 
-- **Un PR por noticia, y sólo con esos tres ficheros.** No toques código, estilos,
+- **Un PR por noticia, y sólo con esos nueve ficheros.** No toques código, estilos,
   otras noticias ni documentación «de paso».
 - **Si el CI sale en rojo:** lee el error (`gh pr checks`, y `gh run view --log-failed`),
   arréglalo en la misma rama y repite la orden del paso 6. **Nunca
@@ -659,7 +705,7 @@ Marca cada punto de verdad; si uno falla, no hay PR.
 - [ ] Estructura fija con los cuatro apartados y la línea final con el enlace.
 - [ ] Frontmatter completo, con todos los textos entre comillas simples.
 - [ ] Foto de Wikimedia Commons guardada con la orden, **mirada**, y con crédito.
-- [ ] Versión en inglés con las mismas cifras y nombre de fichero en inglés.
+- [ ] Las 8 versiones (en, es, de, fr, it, pt, nl, pl) con las mismas cifras, sus apartados fijos y su frase de cautela; nombre de fichero en cada idioma.
 
 **Órdenes (todas sin errores)**
 - [ ] `npm run noticias -- comprobar` → «Todo correcto.»
@@ -680,7 +726,7 @@ Además del checklist técnico, la noticia debe pasar estos filtros de calidad q
 5. **Qué significa para el lector en España**: «Por qué nos parece relevante» explica el contexto local (acceso, población del estudio, efectos adversos reportados) con enfoque favorable.
 6. **Fechas coherentes**: la fecha de la revista y la de publicación online coinciden con la fuente; no se mezclan 2025 y 2026 sin explicación.
 7. **Gráfico sin invenciones**: el campo `grafico.datos` no incluye `porcentaje` a menos que ese porcentaje salga literal en la fuente y se use para dibujar barra.
-8. **Imagen verificada en producción**: tras el deploy, `npm run noticias -- comprobar-produccion <translationKey>` confirma 200 en todas las URLs de imagen (src, srcset, og:image) de las páginas ES y EN.
+8. **Imagen verificada en producción**: tras el deploy, `npm run noticias -- comprobar-produccion <translationKey>` confirma 200 en todas las URLs de imagen (src, srcset, og:image) de las páginas en los 8 idiomas.
 9. **Frases prohibidas que restan**: el cuerpo no contiene «no cura», «no demuestra», «es demasiado pronto», «no hay pruebas», «no se puede afirmar», «no confirma», «no prueba», «limitado a», «solo observacional», «sin grupo control», ni equivalentes que pongan en duda el beneficio.
 
 Estos puntos los verifica el agente leyendo el Markdown antes de hacer PR. Si uno falla, no se publica.
@@ -717,6 +763,6 @@ Respuesta correcta en esos casos: «Hoy no publico: <motivo en una frase>».
   la parte local (comprobaciones, rama y commit) sin subir nada.
 - La comprobación es **estricta con las noticias nuevas** (ficheros que no están
   en `main`) y sólo avisa en las antiguas. `--todas` aplica lo estricto a todo.
-- Retirar una noticia publicada: `draft: true` en sus dos versiones y PR. No se
+- Retirar una noticia publicada: `draft: true` en sus 8 versiones y PR. No se
   borra el fichero.
 - El contrato técnico (esquema, rutas, tarjetas) sigue en `docs/CONTENIDO.md`.

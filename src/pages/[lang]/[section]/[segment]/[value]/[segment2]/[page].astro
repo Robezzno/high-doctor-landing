@@ -1,0 +1,34 @@
+---
+/** Paginación dentro de una categoría en los seis idiomas con prefijo: `/de/nachrichten/kategorie/<cat>/seite/2/`. */
+import NewsList from '../../../../../../layouts/NewsList.astro';
+import {
+  getListing,
+  NEWS_CATEGORIES,
+  NEWS_ROUTES,
+  newsSection,
+  PREFIXED_NEWS_LANGS,
+  type NewsCategory,
+  type NewsLang,
+} from '../../../../../../lib/news';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of PREFIXED_NEWS_LANGS) {
+    const section = newsSection(lang);
+    const { page, category: categorySegment } = NEWS_ROUTES[lang];
+    for (const category of NEWS_CATEGORIES) {
+      const { totalPages } = await getListing(lang, { category });
+      for (let n = 2; n <= totalPages; n += 1) {
+        paths.push({
+          params: { lang, section, segment: categorySegment, value: category, segment2: page, page: String(n) },
+        });
+      }
+    }
+  }
+  return paths;
+}
+
+const { lang, value, page } = Astro.params as { lang: NewsLang; value: NewsCategory; page: string };
+---
+
+<NewsList lang={lang} category={value} page={Number(page)} />

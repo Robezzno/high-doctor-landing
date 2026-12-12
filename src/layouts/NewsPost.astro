@@ -15,7 +15,8 @@ import {
   categoryUrl,
   formatDate,
   getRelated,
-  getTranslation,
+  getTranslations,
+  NEWS_LANGS,
   isoDate,
   ogImagePath,
   postUrl,
@@ -24,7 +25,7 @@ import {
   socialCardPath,
   type NewsEntry,
 } from '../lib/news';
-import { t, type Lang, type TranslationKey } from '../i18n';
+import { langPath, t, type Lang, type TranslationKey } from '../i18n';
 import { evidenceSources, gradeOf } from '../data/evidence';
 import { evidenceContent, evidenceHubPath, evidenceTopicPath, topicById } from '../lib/evidence';
 
@@ -40,7 +41,7 @@ const url = postUrl(lang, slug);
 
 const { Content } = await render(entry);
 
-const translation = await getTranslation(entry);
+const versions = await getTranslations(entry);
 const related = await getRelated(entry, 3);
 
 const site = Astro.site ?? new URL('https://highdoctor.foundation');
@@ -99,27 +100,28 @@ const article: Record<string, unknown> = {
 article['@context'] = 'https://schema.org';
 article['@type'] = 'NewsArticle';
 
-const alternates = translation
-  ? [
-      {
-        lang: translation.data.lang,
-        href: new URL(postUrl(translation.data.lang, slugOf(translation)), site).href,
-      },
-      { lang, href: absoluteUrl },
-      {
-        lang: 'x-default',
-        href: new URL(postUrl(translation.data.lang, slugOf(translation)), site).href,
-      },
-    ]
-  : [
-      { lang, href: absoluteUrl },
-      { lang: 'x-default', href: absoluteUrl },
-    ];
+// La misma noticia en cada idioma (el build garantiza que están las 8).
+const versionHref = (target: (typeof NEWS_LANGS)[number]) => {
+  const version = versions[target];
+  return version ? postUrl(target, slugOf(version)) : blogBase(target);
+};
 
-const langHrefs = {
-  es: lang === 'es' ? url : translation ? postUrl('es', slugOf(translation)) : blogBase('es'),
-  en: lang === 'en' ? url : translation ? postUrl('en', slugOf(translation)) : blogBase('en'),
-} as Partial<Record<Lang, string>>;
+const alternates = [
+  ...NEWS_LANGS.filter((target) => versions[target]).map((target) => ({
+    lang: target,
+    href: new URL(versionHref(target), site).href,
+  })),
+  { lang: 'x-default', href: new URL(versionHref('en'), site).href },
+];
+
+const langHrefs = Object.fromEntries(NEWS_LANGS.map((target) => [target, versionHref(target)])) as Partial<
+  Record<Lang, string>
+>;
+
+const otherVersions = NEWS_LANGS.filter((target) => target !== lang && versions[target]).map((target) => ({
+  lang: target,
+  href: versionHref(target),
+}));
 ---
 
 <Base
@@ -137,7 +139,7 @@ const langHrefs = {
     lang={lang}
     solid
     current="news"
-    sectionBase={lang === 'es' ? '/es/' : '/'}
+    sectionBase={langPath(lang)}
     langHrefs={langHrefs}
   />
 
@@ -154,13 +156,6 @@ const langHrefs = {
           <time datetime={isoDate(entry.data.date)}>{formatDate(entry.data.date, lang)}</time>
           <span>{authorLabel(lang, entry.data.author)}</span>
           <span>{readingMinutes} min</span>
-          {
-            translation && (
-              <a href={postUrl(translation.data.lang, slugOf(translation))} hreflang={translation.data.lang}>
-                {strings.otherLanguage}
-              </a>
-            )
-          }
         </div>
       </header>
 
@@ -201,7 +196,7 @@ const langHrefs = {
           {
             entry.data.cover && entry.data.coverCredit ? (
               <>
-                {lang === 'es' ? 'Foto' : 'Photo'}:{' '}
+                {strings.photo}:{' '}
                 <a href={entry.data.coverCredit.url} rel="noopener" target="_blank">
                   {entry.data.coverCredit.autor}
                 </a>{' '}
@@ -266,7 +261,7 @@ const langHrefs = {
         <p class="post-cta__title">{strings.ctaTitle}</p>
         <p class="post-cta__text">{strings.ctaText}</p>
         <p class="post-cta__links">
-          <a class="post-cta__btn" href={`${lang === 'es' ? '/es/' : '/'}#join`}>{strings.ctaJoin}</a>
+          <a class="post-cta__btn" href={`${langPath(lang)}#join`}>{strings.ctaJoin}</a>
           <a class="post-cta__link" href={evidenceHubPath(lang)}>{strings.ctaEvidence} →</a>
         </p>
       </aside>
@@ -301,10 +296,15 @@ const langHrefs = {
 
         <nav class="post-nav" aria-label={strings.newsTitle}>
           <a href={blogBase(lang)}>← {strings.backToBlog}</a>
-          {translation && (
-            <a href={postUrl(translation.data.lang, slugOf(translation))} hreflang={translation.data.lang}>
-              {strings.otherLanguage}
-            </a>
+          {otherVersions.length > 0 && (
+            <span class="post-nav__langs">
+              <span>{strings.otherLanguages}:</span>
+              {otherVersions.map((version) => (
+                <a href={version.href} hreflang={version.lang} lang={version.lang}>
+                  {version.lang.toUpperCase()}
+                </a>
+              ))}
+            </span>
           )}
         </nav>
       </div>
@@ -326,5 +326,5 @@ const langHrefs = {
     }
   </main>
 
-  <Footer lang={lang} />
+  <Footer lang={lang} langHrefs={langHrefs} />
 </Base>
