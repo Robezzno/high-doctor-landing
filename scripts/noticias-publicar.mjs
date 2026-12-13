@@ -220,6 +220,23 @@ export async function publicar({ key, ensayo = false, noticias, existe, x, web, 
   }
   paso(`en producción: las ${IDIOMAS.length} versiones responden 200 y sale en el listado`);
 
+  // --- IndexNow: avisar a buscadores ---
+  try {
+    const idx = x('~/bin/indexnow', [sitio]);
+    if (idx.ok) paso(`IndexNow: ${idx.out.trim().split('\\n').pop()}`);
+    else log(`· aviso IndexNow: ${idx.out.trim().split('\\n').pop()}`);
+  } catch {
+    log('· aviso IndexNow: no se pudo ejecutar');
+  }
+
+  // --- Verificación completa con verificar-web (sin afiliado) ---
+  const urlEs = urls.es;
+  const vw = x('~/bin/verificar-web', ['noticia', urlEs, '--sin-afiliado']);
+  if (!vw.ok) {
+    throw new Paro('verificar-web noticia falló: la noticia no está completa para buscadores', vw.out.trim());
+  }
+  paso('verificar-web noticia: COMPLETA');
+
   // --- Dejar `main` local y Gitea al día ---
   if (ensayo) return { publicada: true, linea: `PUBLICADA: ${lineaUrls}` };
   const aviso = (r, texto) => {
