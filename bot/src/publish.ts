@@ -298,3 +298,131 @@ export function triggerDeploy(repoRoot: string, workflow = 'deploy.yml', ref = '
     return false;
   }
 }
+
+/** Espera a que el workflow de deploy termine (éxito o fallo). */
+export async function waitForDeploy(
+  repoRoot: string,
+  commit: string,
+  workflow = 'deploy.yml',
+  maxWaitMs = 10 * 60 * 1000,
+  pollIntervalMs = 10000,
+): Promise<{ success: boolean; runId?: number; conclusion?: string }> {
+  const start = Date.now();
+  const gh = (args: string[]) => run('gh', args, repoRoot);
+
+  while (Date.now() - start < maxWaitMs) {
+    const r = gh([
+      'run', 'list',
+      '--workflow', workflow,
+      '--branch', 'main',
+      '--commit', commit,
+      '--limit', '1',
+      '--json', 'databaseId,status,conclusion',
+    ]);
+    let run: { databaseId: number; status: string; conclusion?: string } | null = null;
+    try {
+      const parsed = JSON.parse(r || '[]');
+      run = parsed[0] ?? null;
+    } catch {
+      run = null;
+    }
+    if (run && run.status === 'completed') {
+      return { success: run.conclusion === 'success', runId: run.databaseId, conclusion: run.conclusion };
+    }
+    await new Promise((resolve) => setTimeout(resolve, pollIntervalMs));
+  }
+  return { success: false };
+}
+
+/** Verifica que la noticia está publicada y sana en producción (equivalente a `verificar-web noticia --sin-afiliado`). */
+export async function verifyNewsPublished(
+  siteUrl: string,
+  translationKey: string,
+  maxWaitMs = 5 * 60 * 1000,
+  pollIntervalMs = 10000,
+): Promise<{ ok: boolean; details: string[] }> {
+  const details: string[] = [];
+  const start = Date.now();
+
+  // URLs a comprobar: listado de noticias + versión ES (canónica, en la raíz) + EN (prefijada)
+  // El sitio en producción sirve ES en `/noticias/` (raíz, sin prefijo) y EN en `/en/news/`.
+  const urls = [
+    `${siteUrl}/noticias/`,
+    `${siteUrl}/noticias/${translationKey}/`,
+    `${siteUrl}/en/news/${translationKey}/`,
+  ];
+
+  // 1. Esperar a que las páginas den 200 y tengan contenido
+  let pagesOk = false;
+  while (Date.now() - start < maxWaitMs) {
+    const results = await Promise.all(
+      urls.map(async (url) => {
+        try {
+          const res = await fetch(url, { headers: { 'User-Agent': 'verificar-web/1.0' } });
+          const text = await res.text();
+          return { url, status: res.status, ok: res.status === 200, hasContent: text.length > 500 };
+        } catch {
+          return { url, status: 0, ok: false, hasContent: false };
+        }
+      }),
+    );
+    const allOk = results.every((r) => r.ok && r.hasContent);
+    if (allOk) {
+      pagesOk = true;
+      details.push(`Páginas responden 200 y tienen contenido: ${results.map((r) => r.url).join(', ')}`);
+      break;
+    }
+    await new Promise((resolve) => setTimeout(resolve, pollIntervalMs));
+  }
+  if (!pagesOk) {
+    details.push(`FALTA: páginas no responden 200 o sin contenido tras ${maxWaitMs / 1000}s`);
+    return { ok: false, details };
+  }
+
+  // 2. Comprobar sitemap
+  try {
+    const sitemapUrls = [`${siteUrl}/sitemap.xml`, `${siteUrl}/sitemap-index.xml`];
+    let inSitemap = false;
+    for (const smUrl of sitemapUrls) {
+      const res = await fetch(smUrl, { headers: { 'User-Agent': 'verificar-web/1.0' } });
+      if (res.status === 200) {
+        const xml = await res.text();
+        // Buscar la URL en el sitemap (incluyendo sitemaps hijos)
+        const newsUrl = `${siteUrl}/noticias/${translationKey}/`.replace(/\/$/, '');
+        if (xml.includes(newsUrl)) {
+          inSitemap = true;
+          break;
+        }
+        // Si es sitemap-index, comprobar sitemaps hijos
+        const childSitemaps = xml.match(/<loc>\s*(https?:\/\/[^<]+\.xml)\s*<\/loc>/g) || [];
+        for (const child of childSitemaps.slice(0, 10)) {
+          const childUrl = child.replace(/<\/?loc>/g, '').trim();
+          const childRes = await fetch(childUrl, { headers: { 'User-Agent': 'verificar-web/1.0' } });
+          if (childRes.status === 200) {
+            const childXml = await childRes.text();
+            if (childXml.includes(newsUrl)) {
+              inSitemap = true;
+              break;
+            }
+          }
+        }
+        if (inSitemap) break;
+      }
+    }
+    if (inSitemap) {
+      details.push('URL presente en el sitemap');
+    } else {
+      details.push('FALTA: URL no encontrada en el sitemap');
+      return { ok: false, details };
+    }
+  } catch (e) {
+    details.push(`FALTA: error comprobando sitemap: ${e instanceof Error ? e.message : String(e)}`);
+    return { ok: false, details };
+  }
+
+  // 3. Comprobar IndexNow (best effort - solo si tenemos acceso a la BD local, en CI saltamos)
+  details.push('IndexNow: verificación saltada en CI (requiere BD local)');
+
+  details.push('COMPLETA: la noticia está publicada y sana');
+  return { ok: true, details };
+}

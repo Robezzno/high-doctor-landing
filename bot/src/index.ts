@@ -33,6 +33,8 @@ import {
   commitAndPublish,
   readExistingPostTitles,
   triggerDeploy,
+  verifyNewsPublished,
+  waitForDeploy,
   writePostFiles,
   writeSeenState,
 } from './publish.js';
@@ -159,6 +161,24 @@ async function main(): Promise<number> {
     // Un push con GITHUB_TOKEN no dispara otros workflows: se lanza el deploy a mano.
     const started = triggerDeploy(REPO_ROOT);
     summary(started ? 'Deploy lanzado con `gh workflow run deploy.yml`.' : '⚠️ No se pudo lanzar el deploy.');
+    if (started) {
+      summary('⏳ Esperando a que el deploy termine...');
+      const deploy = await waitForDeploy(REPO_ROOT, outcome.commit);
+      if (!deploy.success) {
+        summary(`❌ Deploy falló (conclusion: ${deploy.conclusion ?? 'timeout'}). No se verifica la publicación.`);
+        return 1;
+      }
+      summary(`✅ Deploy completado (run #${deploy.runId}).`);
+      summary('🔍 Verificando que la noticia está publicada y sana...');
+      const siteUrl = 'https://highdoctor.foundation';
+      const verification = await verifyNewsPublished(siteUrl, translationKey);
+      for (const detail of verification.details) summary(`  - ${detail}`);
+      if (!verification.ok) {
+        summary('❌ Verificación fallida: la noticia no está completa.');
+        return 1;
+      }
+      summary('✅ Verificación completada: la noticia está publicada y sana.');
+    }
   } else {
     summary('Al mergear el PR se publica (el push del merge sí dispara el deploy).');
   }
