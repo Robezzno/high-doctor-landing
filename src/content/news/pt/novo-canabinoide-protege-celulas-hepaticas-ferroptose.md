@@ -60,7 +60,4 @@ O estudo, publicado a 27 de novembro de 2026 na *Scientific Reports*, descreve t
 
 A descoberta alarga o conhecimento da diversidade química da canábis envelhecida e abre caminho para explorar os canabinoides minoritários como moduladores da ferroptose, um mecanismo celular relevante em múltiplas patologias humanas. A identificação de um composto novo (tetra-hidrocanabilactolvarina) com atividade biológica documentada reforça o valor de continuar a investigar a fitoquímica da canábis para lá do THC e do CBD.
 
-<p><a href="https://cbddaily.pt/produtos/oleo-cbd-premium-espectro-completo" data-aff="highdoctor-cbd" rel="sponsored">Óleo CBD premium de espectro completo</a></p>
-<p class="affiliate-disclaimer"><strong>Aviso de afiliado:</strong> Este link contém um identificador de afiliado. Se fizer uma compra através dele, a Fundação High Doctor pode receber uma comissão sem custo adicional para si. Isto não influencia a nossa independência editorial.</p>
-
 Este artigo é divulgação científica, não aconselhamento médico. Fonte: Appendino G. et al., *Scientific Reports*, 2026 ([doi:10.1038/s41598-026-82019-2](https://doi.org/10.1038/s41598-026-82019-2)).

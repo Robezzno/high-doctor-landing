@@ -20,7 +20,7 @@ const { lang } = Astro.props;
 
 /** Cada idioma enseña sus propias noticias (todas existen en los 8). */
 const newsLang = lang;
-const posts = (await getPosts(newsLang)).slice(0, 6);
+const posts = (await getPosts(newsLang)).slice(0, 9);
 const blogHref = blogHrefForSiteLang(lang);
 ---
 
@@ -92,7 +92,7 @@ const blogHref = blogHrefForSiteLang(lang);
                     <time datetime={isoDate(post.data.date)}>{formatShortDate(post.data.date)}</time>
                   </p>
                   <h3 class="post__title">
-                    <a href={postUrl(newsLang, slug)} transition:name={`post-title-${slug}`}>
+                    <a href={postUrl(newsLang, slug)} transition:name={`post-title-${slug}`} onclick="umami.track('news_click', { slug: '{slug}' })">
                       {post.data.title}
                     </a>
                   </h3>

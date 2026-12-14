@@ -39,6 +39,7 @@ const interestValues = [
   data-msg-success={t(lang, 'form_success')}
   data-msg-error={t(lang, 'form_error')}
   data-btn-label={t(lang, 'form_btn')}
+  onsubmit="umami.track('join_submit')"
 >
   <!-- Web3Forms config -->
   <input type="hidden" name="access_key" value="4abe23f2-0d49-48b0-83b5-fd372e6d6094" />

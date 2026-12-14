@@ -60,7 +60,4 @@ Lo studio, pubblicato il 27 novembre 2026 su *Scientific Reports*, descrive anch
 
 La scoperta amplia la conoscenza della diversità chimica della cannabis invecchiata e apre la strada all'esplorazione dei cannabinoidi minori come modulatori della ferroptosi, un meccanismo cellulare rilevante in molte patologie umane. L'identificazione di un composto nuovo (la tetraidrocannabilattolvarina) con un'attività biologica documentata conferma il valore di continuare a studiare la fitochimica della cannabis oltre il THC e il CBD.
 
-<p><a href="https://cbddaily.it/prodotti/olio-cbd-premium-spettro-completo" data-aff="highdoctor-cbd" rel="sponsored">Olio CBD premium a spettro completo</a></p>
-<p class="affiliate-disclaimer"><strong>Avviso di affiliazione:</strong> Questo link contiene un identificatore di affiliazione. Se effettui un acquisto tramite esso, la High Doctor Foundation può ricevere una commissione senza costi aggiuntivi per te. Questo non influenza la nostra indipendenza editoriale.</p>
-
-Questo articolo ha scopo divulgativo e non costituisce un consiglio medico. Fonte: Appendino G. et al., *Scientific Reports*, 2026 ([doi:10.1038/s41598-026-82019-2](https://doi.org/10.1038/s41598-026-82019-2)).
+Questo articolo è divulgazione scientifica, non un consiglio medico. Fonte: Appendino G. et al., *Scientific Reports*, 2026 ([doi:10.1038/s41598-026-82019-2](https://doi.org/10.1038/s41598-026-82019-2)).

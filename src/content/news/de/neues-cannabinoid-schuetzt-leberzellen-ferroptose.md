@@ -60,7 +60,4 @@ Dies ist eine Laborstudie (Grundlagenforschung) an kultivierten menschlichen Zel
 
 Der Fund erweitert das Wissen über die chemische Vielfalt gealterten Cannabis und öffnet einen Weg, seltene Cannabinoide als Modulatoren der Ferroptose zu erkunden, eines zellulären Mechanismus, der bei vielen Erkrankungen des Menschen relevant ist. Die Identifizierung einer neuen Verbindung (Tetrahydrocannabilactolvarin) mit dokumentierter biologischer Aktivität unterstreicht den Wert, die Phytochemie von Cannabis über THC und CBD hinaus weiter zu erforschen.
 
-<p><a href="https://cbddaily.de/produkte/premium-vollspektrum-cbd-ol" data-aff="highdoctor-cbd" rel="sponsored">Premium-Vollspektrum-CBD-Öl</a></p>
-<p class="affiliate-disclaimer"><strong>Affiliate-Hinweis:</strong> Dieser Link enthält eine Affiliate-Kennung. Wenn Sie darüber einkaufen, kann die High Doctor Foundation eine Provision erhalten, ohne dass Ihnen Mehrkosten entstehen. Dies beeinträchtigt unsere redaktionelle Unabhängigkeit nicht.</p>
-
-Dieser Beitrag dient der Wissenschaftskommunikation und ist keine medizinische Beratung. Quelle: Appendino G. et al., *Scientific Reports*, 2026 ([doi:10.1038/s41598-026-82019-2](https://doi.org/10.1038/s41598-026-82019-2)).
+Dieser Artikel ist Wissenschaftskommunikation, keine medizinische Beratung. Quelle: Appendino G. et al., *Scientific Reports*, 2026 ([doi:10.1038/s41598-026-82019-2](https://doi.org/10.1038/s41598-026-82019-2)).

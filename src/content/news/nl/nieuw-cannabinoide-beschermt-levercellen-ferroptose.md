@@ -60,7 +60,4 @@ Dit is een laboratoriumstudie (fundamenteel onderzoek) in gekweekte menselijke c
 
 De vondst vergroot de kennis over de chemische diversiteit van oude cannabis en opent een weg om minder bekende cannabinoïden te onderzoeken als modulatoren van ferroptose, een cellulair mechanisme dat bij veel menselijke aandoeningen een rol speelt. De identificatie van een nieuwe stof (tetrahydrocannabilactolvarin) met gedocumenteerde biologische activiteit versterkt de waarde van verder onderzoek naar de fytochemie van cannabis voorbij THC en CBD.
 
-<p><a href="https://cbddaily.nl/producten/premium-volledig-spectrum-cbd-olie" data-aff="highdoctor-cbd" rel="sponsored">Premium volledig-spectrum CBD-olie</a></p>
-<p class="affiliate-disclaimer"><strong>Affiliate-melding:</strong> Deze link bevat een affiliatecode. Als je via deze link een aankoop doet, kan de High Doctor Foundation een commissie ontvangen zonder extra kosten voor jou. Dit beïnvloedt onze redactionele onafhankelijkheid niet.</p>
-
 Dit artikel is wetenschapscommunicatie, geen medisch advies. Bron: Appendino G. et al., *Scientific Reports*, 2026 ([doi:10.1038/s41598-026-82019-2](https://doi.org/10.1038/s41598-026-82019-2)).

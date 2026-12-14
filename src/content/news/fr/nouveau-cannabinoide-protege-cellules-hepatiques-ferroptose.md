@@ -60,7 +60,4 @@ C'est une étude de laboratoire (science fondamentale) sur des cellules humaines
 
 Cette découverte élargit la connaissance de la diversité chimique du cannabis vieilli et ouvre une piste pour explorer les cannabinoïdes mineurs comme modulateurs de la ferroptose, un mécanisme cellulaire pertinent dans de multiples pathologies humaines. L'identification d'un composé nouveau (le tétrahydrocannabilactolvarine) doté d'une activité biologique documentée renforce l'intérêt de poursuivre l'étude de la phytochimie du cannabis au-delà du THC et du CBD.
 
-<p><a href="https://cbddaily.fr/produits/huile-cbd-premium-spectre-complet" data-aff="highdoctor-cbd" rel="sponsored">Huile CBD premium à spectre complet</a></p>
-<p class="affiliate-disclaimer"><strong>Avis d'affiliation :</strong> Ce lien contient un identifiant d'affilié. Si vous effectuez un achat via ce lien, la High Doctor Foundation peut recevoir une commission sans coût supplémentaire pour vous. Cela n'affecte pas notre indépendance éditoriale.</p>
-
-Cet article relève de la communication scientifique, pas du conseil médical. Source : Appendino G. et al., *Scientific Reports*, 2026 ([doi:10.1038/s41598-026-82019-2](https://doi.org/10.1038/s41598-026-82019-2)).
+Cet article est de la vulgarisation scientifique, pas un avis médical. Source : Appendino G. et al., *Scientific Reports*, 2026 ([doi:10.1038/s41598-026-82019-2](https://doi.org/10.1038/s41598-026-82019-2)).

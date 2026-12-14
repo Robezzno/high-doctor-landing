@@ -60,7 +60,4 @@ This is a laboratory study (basic science) on cultured human cells, not in peopl
 
 The finding expands knowledge of the chemical diversity of aged cannabis and opens a path to explore minor cannabinoids as modulators of ferroptosis, a cellular mechanism relevant in multiple human pathologies. The identification of a new compound (tetrahydrocannabilactolvarin) with documented biological activity underscores the value of continuing to investigate cannabis phytochemistry beyond THC and CBD.
 
-<p><a href="https://cbddaily.com/products/premium-full-spectrum-cbd-oil" data-aff="highdoctor-cbd" rel="sponsored">Premium full-spectrum CBD oil</a></p>
-<p class="affiliate-disclaimer"><strong>Affiliate notice:</strong> This link contains an affiliate identifier. If you make a purchase through it, High Doctor Foundation may receive a commission at no additional cost to you. This does not influence our editorial independence.</p>
-
 This article is science communication, not medical advice. Source: Appendino G. et al., *Scientific Reports*, 2026 ([doi:10.1038/s41598-026-82019-2](https://doi.org/10.1038/s41598-026-82019-2)).
