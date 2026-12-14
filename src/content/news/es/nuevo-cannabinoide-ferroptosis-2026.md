@@ -60,7 +60,4 @@ Es un estudio de laboratorio (ciencia básica) en células humanas cultivadas, n
 
 El hallazgo amplía el conocimiento sobre la diversidad química del cannabis envejecido y abre una vía para explorar los cannabinoides menores como moduladores de la ferroptosis, un mecanismo celular relevante en múltiples patologías humanas. La identificación de un compuesto nuevo (la tetrahidrocannabilactolvarina) con actividad biológica documentada subraya el valor de seguir investigando la fitoquímica del cannabis más allá del THC y el CBD.
 
-<p><a href="https://cbddaily.es/productos/aceite-cbd-premium" data-aff="highdoctor-cbd" rel="sponsored">Aceite CBD premium de espectro completo</a></p>
-<p class="affiliate-disclaimer"><strong>Aviso de afiliado:</strong> Este enlace contiene un identificador de afiliado. Si realizas una compra a través de él, High Doctor Foundation puede recibir una comisión sin coste adicional para ti. Esto no influye en nuestra independencia editorial.</p>
-
-Este artículo es divulgación científica, no asesoramiento médico. Fuente: Appendino G. et al., *Scientific Reports*, 2026 ([doi:10.1038/s41598-026-82019-2](https://doi.org/10.1038/s41598-026-82019-2)).
+Esta noticia es divulgación, no consejo médico. Fuente: Appendino G. et al., *Scientific Reports*, 2026 ([doi:10.1038/s41598-026-82019-2](https://doi.org/10.1038/s41598-026-82019-2)).

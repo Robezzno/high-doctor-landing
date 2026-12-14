@@ -60,7 +60,4 @@ To badanie laboratoryjne (nauki podstawowe) na hodowanych ludzkich komórkach, a
 
 Odkrycie poszerza wiedzę o chemicznej różnorodności starzonych konopi i otwiera drogę do badania drugorzędnych kannabinoidów jako modulatorów ferroptozy, mechanizmu komórkowego istotnego w wielu chorobach człowieka. Identyfikacja nowego związku (tetrahydrokannabilaktolwaryny) o udokumentowanej aktywności biologicznej potwierdza wartość dalszych badań fitochemii konopi poza THC i CBD.
 
-<p><a href="https://cbddaily.pl/produkty/premium-olej-cbd-pelne-spektrum" data-aff="highdoctor-cbd" rel="sponsored">Premium olej CBD o pełnym spektrum</a></p>
-<p class="affiliate-disclaimer"><strong>Informacja o afiliacji:</strong> Ten link zawiera identyfikator afiliacyjny. Jeśli dokonasz zakupu przez niego, Fundacja High Doctor może otrzymać prowizję bez dodatkowych kosztów dla Ciebie. To nie wpływa na naszą niezależność redakcyjną.</p>
-
-Ten artykuł to popularyzacja nauki, a nie porada medyczna. Źródło: Appendino G. i in., *Scientific Reports*, 2026 ([doi:10.1038/s41598-026-82019-2](https://doi.org/10.1038/s41598-026-82019-2)).
+Ten artykuł ma charakter popularnonaukowy i nie jest poradą medyczną. Źródło: Appendino G. i in., *Scientific Reports*, 2026 ([doi:10.1038/s41598-026-82019-2](https://doi.org/10.1038/s41598-026-82019-2)).
