@@ -154,7 +154,7 @@ async function fetchPubMedAbstracts(baseUrl: string, ids: string[]): Promise<Map
       if (parts.length > 0) abstracts.set(uid, parts.join(' '));
     }
   } catch {
-    // Sin abstracts: el filtro usará el título, que es suficiente para descartar.
+    // Sin resúmenes: el filtro usará el título, que es suficiente para descartar.
   }
   return abstracts;
 }
