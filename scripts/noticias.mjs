@@ -128,7 +128,9 @@ async function comprobar(args) {
 
 /** Ejecuta una orden en el repo sin lanzar: `{ ok, out }` con la salida y los errores juntos. */
 function x(cmd, args) {
-  const r = spawnSync(cmd, args, { cwd: RAIZ, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 45 * 60 * 1000 });
+  // spawnSync no expande `~`: las rutas de ~/bin (indexnow, verificar-web) llegan literales y salen ENOENT.
+  const orden = cmd.startsWith('~/') ? `${process.env.HOME}${cmd.slice(1)}` : cmd;
+  const r = spawnSync(orden, args, { cwd: RAIZ, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 45 * 60 * 1000 });
   return { ok: r.status === 0, out: `${r.stdout ?? ''}${r.stderr ?? ''}${r.error ? `\n${r.error.message}` : ''}` };
 }
 
