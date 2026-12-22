@@ -1,6 +1,6 @@
 # CÓMO CONTINUAR — lee esto antes de tocar nada
 
-Última actualización: 2026-10-20. Estado: **prompts 00, 01, 02, 03, 05, 06, 07 y 08 hechos y desplegados** (el 03 entra con este merge: GSAP verificado, Lighthouse móvil 98/100). Quedan 04 (en rama `feat/contenido`, pendiente de merge y de datos de Saf) y 09 (pre-trabajo en `feat/seo-qa`).
+Última actualización: 2026-10-20. Estado: **prompts 00, 01, 02, 03, 05, 06, 07 y 08 hechos y desplegados** (el 03 entra con este merge: GSAP verificado, Lighthouse móvil 98/100). El 04 ya entró con su merge (sólo faltan los datos de Saf) y el 09 está hecho y en producción; las ramas `feat/contenido` y `feat/seo-qa` ya no existen.
 
 ## Regla de oro
 Los prompts de `docs/prompts/` se ejecutan **en orden** y cada push a `main` publica en producción. Antes de push: `npm run build` sin errores y `npm test`. El agente debe leer `docs/PLAN.md`, `docs/TAREAS.md`, `docs/prompts/README.md` y este fichero.
@@ -49,7 +49,7 @@ Mientras `IG_ENABLED` no sea `true`, el flujo de Instagram sale sin hacer nada (
 - Instagram: pasos de arriba.
 - Verificar el dominio en Google Search Console (prompt 09, registro DNS TXT; el agente explica cómo).
 
-## Prompt 04: qué queda para publicar (rama `feat/contenido`)
+## Prompt 04: qué falta para publicar
 
 Ya está escrito todo el contenido y el código; **falta rellenar datos y revisar en navegador**. Al llegar cada dato, se rellena `src/config/site.ts` y se pone su flag en `true` (`team`, `partners`, `stats`, `events`, `social`, `entityLegalData`). La fecha de Mary Jane Berlin va en `src/data/event.ts` (`null` = "por confirmar").
 
@@ -59,10 +59,8 @@ Ya está escrito todo el contenido y el código; **falta rellenar datos y revisa
 - Verificación hecha: `npm run build` y `npm test`. Pendiente: revisión visual de las 8 rutas (textos largos, sobre todo alemán y polaco) y comprobar los enlaces legales en todos los idiomas.
 
 ## Orden recomendado al retomar
-1. Mergear y publicar el prompt 09 (rama `feat/seo-qa`, pre-trabajo en curso).
-2. Activar las secciones del prompt 04 cuando Saf dé los datos reales (rellenar `src/config/site.ts` + flags a `true`).
-3. Prompt 09 (SEO, rendimiento, QA final, ci.yml) → publicar.
-4. Fase futura: noticias en lote generadas por el asistente + programación anual (+ reactivar Instagram en cuanto haya credenciales).
+1. Activar las secciones del prompt 04 cuando Saf dé los datos reales (rellenar `src/config/site.ts` + flags a `true`).
+2. Fase futura: noticias en lote generadas por el asistente + programación anual (+ reactivar Instagram en cuanto haya credenciales).
 
 ## Trucos de operación
 - Los agentes trabajadores **no commitean**: el que orquesta revisa, hace commit con autor `Robezzno <robezzno@gmail.com>` (sin atribución a IA) y push.

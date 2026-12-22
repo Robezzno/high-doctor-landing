@@ -14,7 +14,7 @@ en Instagram y CMS para publicar desde el móvil. Hosting: **GitHub Pages**
 
 ## Bot de noticias
 
-`bot/` recoge titulares de 11 fuentes RSS verificadas, filtra duplicados y
+`bot/` recoge titulares de 11 fuentes verificadas (10 RSS y PubMed vía su API), filtra duplicados y
 valida cada noticia contra el contrato de `docs/CONTENIDO.md`. **No redacta
 solo** (GitHub Models fue retirado): la fase prevista es generar las noticias
 en lote y dejarlas programadas con fecha futura. El cron está desactivado en

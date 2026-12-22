@@ -12,11 +12,11 @@ Repo **público** `Robezzno/high-doctor-landing`. El publicador con IA vive apar
 ```bash
 npm ci                    # raíz (web)
 npm run dev               # servidor local
-npm run build             # i18n:check + astro build → dist/ (≈2 min, 65 páginas)
-npm test                  # vitest: tests de src/, scripts/ y bot/ (139)
+npm run build             # i18n:check + astro build → dist/ (≈2 min, 345 páginas)
+npm test                  # vitest: tests de src/, scripts/ y bot/ (183)
 npm run check             # astro check (tipos); necesita también `cd bot && npm ci`
 npm run qa:links          # crawler de enlaces internos sobre dist/
-npm run test:e2e          # Playwright + axe (41), requiere build previo
+npm run test:e2e          # Playwright + axe (47), requiere build previo
 npm run i18n:check        # las 8 i18n/*.json con las mismas claves
 cd bot && npm ci && npm test && npm run typecheck   # bot: 97 tests
 ```

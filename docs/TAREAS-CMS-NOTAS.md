@@ -8,7 +8,7 @@ en `docs/TAREAS.md`.
 
 | Fichero | Para qué |
 |---|---|
-| `.pages.yml` | Configuración de Pages CMS: media + dos colecciones (ES/EN) con el contrato de `docs/CONTENIDO.md`. |
+| `.pages.yml` | Configuración de Pages CMS: media + ocho colecciones (una por idioma) con el contrato de `docs/CONTENIDO.md`. |
 | `docs/COMO-PUBLICAR.md` | Guía para Saf, sin código: entrar, crear, subir foto, Instagram, borradores, quitar una noticia, pausar Instagram. |
 | `.github/workflows/content-check.yml` | En PRs y pushes que toquen `src/content/**`: `astro check` + `npm run build` y, si falla, comentario automático en el PR o en el commit. |
 | `src/assets/news/.gitkeep` | Carpeta de destino de las imágenes subidas desde el CMS. Sin ella el repo no tiene dónde escribir la primera foto (Pages CMS usa `.gitkeep` para crear carpetas: es su convención). |

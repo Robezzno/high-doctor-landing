@@ -106,7 +106,6 @@ Encargo de Saf: «haz lo de la página propia, intégralo con cuidado».
 - 2026-11-11: módulo `publicador/` (rama `feat/publicador`): servicio para VPS que genera con IA y publica en blog + redes. 109 tests, demo en dry-run, Docker. **Nada contratado** (VPS y API de IA de pago necesitan OK de Saf).
 
 ### Pendiente del rediseño
-- OK de Saf para mergear `rediseno` a `main` (publica en producción).
 - Revisar los textos médicos de «Qué dice la evidencia» (ES/EN redactados contra NASEM 2017 y EMA; los otros 6 idiomas traducidos).
 - Rediseño a fondo del blog y de las tarjetas sociales (todavía usan Fraunces en la imagen generada).
 
@@ -121,8 +120,7 @@ Encargo de Saf: «haz lo de la página propia, intégralo con cuidado».
 - 2026-10-20: prompt 03 — animaciones con GSAP/ScrollTrigger/SplitText/DrawSVG + Lenis y View Transitions (rama `wip/prompt-03-animaciones`, pendiente de merge y publicación). Hero por líneas con subrayado a rotulador, molécula que se dibuja y respira, hilo de progreso `§`, checklist del protocolo, sección pinneada «Cómo trabajamos», microinteracciones y sello APPROVED. Verificado en local: build sin errores, 111 tests en verde, 59,6 KB gzip de JS de animación, reduced-motion y sin JS legibles, CLS 0 y sin long tasks > 100 ms. Capturas en `docs/capturas/03/`.
 
 ## En curso
-- Prompt 04 (contenido/legal) — trabajo completo en la rama `feat/contenido` (137 tests), pendiente de merge y de los datos reales de Saf. Detalle en `docs/CONTINUAR.md`.
-- Prompt 09 (SEO/QA) — pre-trabajo completo en la rama `feat/seo-qa` (sitemap i18n + robots, JSON-LD NGO, 404 en 8 idiomas, e2e Playwright 41/41, crawler de enlaces, ci.yml, README). Pendiente: Lighthouse final en producción y envío del sitemap a Search Console.
+- Nada: los prompts 04 y 09 se fusionaron (verificado 2026-12-22: las ramas `feat/contenido` y `feat/seo-qa` ya no existen en el remoto y sus piezas están en main — `src/data/legal.ts`, `docs/capturas/09/`, e2e 47/47). Pendientes de Saf: datos legales del prompt 04 y Lighthouse final + sitemap a Search Console del prompt 09.
 
 - 2026-10-20: prompt 04 (rama `feat/contenido`, **sin commit**) — contenido y confianza a falta de los datos de Saf:
   - Textos reescritos en los 8 idiomas: hero con titular < 10 palabras ("Cannabis explicado con ciencia, para quien quiere datos") y fuera las frases vacías ("for a better future", "let's build the future together").
@@ -135,9 +133,9 @@ Encargo de Saf: «haz lo de la página propia, intégralo con cuidado».
 - 2026-10-20: prompt 01 — web migrada a Astro 7 (TS strict): 8 rutas estáticas por idioma con hreflang/canonical, i18n extraído por script (95 claves × 8 idiomas, el build falla si falta una), imágenes optimizadas AVIF/WebP, formulario Web3Forms conservado, workflow deploy.yml con withastro/action. Web antigua en `legacy/`. Pages pasa a modo workflow. Capturas comparativas en `docs/capturas/01-migracion-astro/`.
 
 ## Cómo retomarlo
-1. Lee `docs/CONTINUAR.md` (estado exacto, rama wip de animaciones y pendientes de Saf).
+1. Lee `docs/CONTINUAR.md` (estado exacto y pendientes de Saf).
 2. Lee `docs/PLAN.md`, `docs/prompts/README.md` y `docs/TAREAS.md`.
-3. Ejecuta el primer prompt pendiente en orden (03 → 04 → 09), con los avisos de CONTINUAR.md.
+3. Los prompts 00-09 están todos fusionados; el trabajo pendiente son los datos de Saf (ver «Pendiente de Saf» abajo).
 4. Al terminar cada prompt, actualiza este fichero, haz commit y push.
 
 ## Pendiente de Saf
