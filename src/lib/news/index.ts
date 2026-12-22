@@ -35,11 +35,6 @@ export function blogBase(lang: NewsLang): string {
   return NEWS_ROUTES[lang].base;
 }
 
-/** Segmento de idioma para las rutas auxiliares: `/noticias/pagina/2/` vs `/en/news/page/2/`. */
-function segments(lang: NewsLang): { page: string; category: string } {
-  return NEWS_ROUTES[lang];
-}
-
 /** `/noticias/<slug>/` o `/en/news/<slug>/`. */
 export function postUrl(lang: NewsLang, slug: string): string {
   return `${blogBase(lang)}${slug}/`;
@@ -47,7 +42,7 @@ export function postUrl(lang: NewsLang, slug: string): string {
 
 /** Filtro por categoría sin JS: `/noticias/categoria/<cat>/`. */
 export function categoryUrl(lang: NewsLang, category: NewsCategory | string): string {
-  return `${blogBase(lang)}${segments(lang).category}/${category}/`;
+  return `${blogBase(lang)}${NEWS_ROUTES[lang].category}/${category}/`;
 }
 
 /** Paginación: `page` empieza en 2 (la 1 es el listado base). */
@@ -57,7 +52,7 @@ export function pageUrl(
   category?: NewsCategory | string,
 ): string {
   const base = category ? categoryUrl(lang, category) : blogBase(lang);
-  return `${base}${segments(lang).page}/${page}/`;
+  return `${base}${NEWS_ROUTES[lang].page}/${page}/`;
 }
 
 /** Tarjeta social generada en el build: `/social/<lang>/<slug>.jpg`. */
