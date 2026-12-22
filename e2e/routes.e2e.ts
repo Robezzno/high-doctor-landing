@@ -9,7 +9,8 @@
  *  - hay imágenes sin atributo `alt` (el alt vacío es válido: es decorativa);
  *  - hay imágenes con `width`/`height` ausentes (evita saltos de layout).
  */
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from './fixtures';
+import type { Page } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
