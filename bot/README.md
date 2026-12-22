@@ -68,9 +68,7 @@ Variables de entorno:
 
 ### Proveedores de LLM
 
-- **`github-models`** (por defecto, RETIRADO): GitHub eliminó el servicio el 30/07/2026. El endpoint responde 200 con un cuerpo vacío, así que el bot aborta sin publicar. El cron está comentado en `.github/workflows/news-bot.yml`.
-  límite diario de sobra para 1–3 noticias al día. Endpoint
-  `https://models.github.ai/inference/chat/completions`.
+- **`github-models`** (por defecto, RETIRADO): GitHub eliminó el servicio el 30/07/2026. El endpoint (`https://models.github.ai/inference/chat/completions`) respondía 200 con un cuerpo vacío, así que el bot aborta sin publicar; su límite diario era de sobra para 1–3 noticias al día. El cron está comentado en `.github/workflows/news-bot.yml`.
 - **`anthropic`**: implementado en `src/llm.ts` pero **sin configurar**. Es de
   pago (céntimos al mes con este volumen) y no se activa sin el OK de Saf
   (`docs/PLAN.md` §4). Para usarlo haría falta `ANTHROPIC_API_KEY` como secret y
@@ -107,10 +105,12 @@ Cron de GitHub Actions en UTC; Madrid cambia de hora:
 | Verano (CEST, UTC+2) | 06:30 UTC | `30 6 * * 1,3,5` |
 | Invierno (CET, UTC+1) | 07:30 UTC | `30 7 * * 1,3,5` |
 
-Los dos crons están activos y un paso del workflow ("Comprobar hora de Madrid")
-deja pasar sólo el que cae entre las 08:00 y las 08:44 locales. Así el bot corre
-lunes, miércoles y viernes a las 08:30 de Madrid todo el año, sin duplicar
-ejecuciones ni tener que tocar el cron dos veces al año.
+**Los dos crons están comentados** (el bot está desactivado; ver «Cómo se apaga
+cada cosa» en el `README.md` raíz). Mientras estuvieran activos, un paso del
+workflow ("Comprobar hora de Madrid") dejaba pasar sólo el que cae entre las
+08:00 y las 08:44 locales: así el bot corría lunes, miércoles y viernes a las
+08:30 de Madrid todo el año, sin duplicar ejecuciones ni tener que tocar el
+cron dos veces al año.
 
 ## Aprobar una noticia desde el móvil (Saf)
 
