@@ -3,7 +3,7 @@
  * principales. El umbral acordado es 0 violaciones `serious` o `critical`;
  * las de impacto `moderate`/`minor` se reportan pero no fallan el test.
  */
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import AxeBuilder from '@axe-core/playwright';
 
 const SCANS: Array<{ name: string; path: string }> = [

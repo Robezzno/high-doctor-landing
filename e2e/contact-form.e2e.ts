@@ -5,7 +5,7 @@
  *  - Éxito: la API responde `{ success: true }` → mensaje de éxito y reset.
  *  - Error: la API responde 500 → mensaje de error y los campos se conservan.
  */
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 const WEB3FORMS = '**/api.web3forms.com/submit';
 
