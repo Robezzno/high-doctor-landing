@@ -60,11 +60,6 @@ export function t(lang: Lang, key: TranslationKey): string {
   return value;
 }
 
-/** Textos con marcado (por ejemplo el enlace a la política de privacidad). */
-export function tHtml(lang: Lang, key: TranslationKey): string {
-  return t(lang, key);
-}
-
 /** Ruta de la portada de un idioma: `/` para EN, `/es/` para ES… */
 export function langPath(lang: Lang): string {
   return lang === defaultLang ? '/' : `/${lang}/`;
