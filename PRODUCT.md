@@ -30,7 +30,7 @@ Visitors come from search, social posts and the Mary Jane Berlin fair, mostly on
 
 ## Evidence on Hand
 - Evidence explorer data with sources (NASEM 2017, EMA 2019).
-- Three blog posts per language (ES/EN).
+- 171 blog posts in total: 23 in ES, 22 in EN and 21 in each of the other six languages.
 - Archival public-domain/CC images in `src/assets/photos/` (credited).
 - No members count, no testimonials, no partners, no press: never fabricate them.
 
