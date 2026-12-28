@@ -24,7 +24,7 @@ coverCredit:
 evidencia: []
 author: bot
 instagram: 'off'
-instagramHook: 'La Corea del Sud progredisce verso la produzione nazionale di medicinali a base di cannabis'
+instagramHook: 'La Corea del Sud verso la produzione nazionale di cannabis'
 grafico:
   cifra: '6'
   etiqueta: 'anni di dati pilota della zona franca normativa'
