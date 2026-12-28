@@ -11,7 +11,7 @@ coverCredit:
   autor: 'Alain Seguin at Flickr, from Ottawa, Canada'
   licencia: 'CC BY-SA 3.0'
   url: 'https://commons.wikimedia.org/wiki/File:Korea-Seoul-Yeouido-National_Assembly_Building-01.jpg'
-category: investigacion
+category: legislacion
 tema: cannabis-medicinal-regulacion
 angulo: regulacion
 tags:
