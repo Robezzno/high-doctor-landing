@@ -5,6 +5,12 @@ date: 2026-12-28
 lang: es
 translationKey: south-korea-medical-cannabis-production-bill
 author: equipo
+cover: '../../../assets/news/south-korea-medical-cannabis-production-bill.jpg'
+coverAlt: 'Edificio de la Asamblea Nacional de Corea del Sur en Yeouido, Seúl'
+coverCredit:
+  autor: 'Alain Seguin at Flickr, from Ottawa, Canada'
+  licencia: 'CC BY-SA 3.0'
+  url: 'https://commons.wikimedia.org/wiki/File:Korea-Seoul-Yeouido-National_Assembly_Building-01.jpg'
 category: investigacion
 tema: cannabis-medicinal-regulacion
 angulo: regulacion
@@ -17,6 +23,13 @@ tags:
 source:
   name: 'Proyecto de ley 2224168, Asamblea Nacional de Corea del Sur'
   url: 'https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_8E6EE3033A404572BF867F8DE1B886'
+grafico:
+  cifra: '21-dic-2026'
+  etiqueta: 'comisión aprueba reforma cannabis médico; pleno pendiente'
+  datos:
+    - texto: 'Comisión de legislación y justicia aprueba el 21 de diciembre'
+    - texto: 'Cultivo regulado y fabricación nacional para enfermedades raras'
+    - texto: 'Falta la votación final en el pleno de la Asamblea Nacional'
 ---
 
 La **Asamblea Nacional de Corea del Sur** ha dado un paso importante hacia el acceso a medicamentos de cannabis: su comisión de legislación y justicia aprobó el lunes 21 de diciembre de 2026 una reforma de la Ley de Control de Estupefacientes que permitiría el cultivo regulado de cannabis y la fabricación nacional de medicamentos cannabinoides para enfermedades raras.

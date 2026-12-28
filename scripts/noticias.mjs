@@ -192,7 +192,7 @@ async function commons(params) {
 function ficha(p) {
   const ii = p.imageinfo?.[0];
   const m = ii?.extmetadata ?? {};
-  const licencia = limpia(m.LicenseShortName?.value).replace(/^CC-/, 'CC ').replace(/^CC (BY(-SA)?)-/, 'CC $1 ');
+  const licencia = limpia(m.LicenseShortName?.value).replace(/^CC-/, 'CC ').replace(/^CC (BY-SA|BY)(-| )/, 'CC $1 ');
   return {
     titulo: p.title,
     ancho: ii?.width,

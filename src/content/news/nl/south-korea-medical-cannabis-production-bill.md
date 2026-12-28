@@ -5,6 +5,12 @@ date: 2026-12-28
 lang: nl
 translationKey: south-korea-medical-cannabis-production-bill
 author: equipo
+cover: '../../../assets/news/south-korea-medical-cannabis-production-bill.jpg'
+coverAlt: 'Gebouw van de Nationale Vergadering van Zuid-Korea in Yeouido, Seoel'
+coverCredit:
+  autor: 'Alain Seguin at Flickr, from Ottawa, Canada'
+  licencia: 'CC BY-SA 3.0'
+  url: 'https://commons.wikimedia.org/wiki/File:Korea-Seoul-Yeouido-National_Assembly_Building-01.jpg'
 category: investigacion
 tema: cannabis-medicinal-regulacion
 angulo: regulacion
@@ -17,6 +23,13 @@ tags:
 source:
   name: 'Wetsontwerp 2224168, Nationale Vergadering van Zuid-Korea'
   url: 'https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_8E6EE3033A404572BF867F8DE1B886'
+grafico:
+  cifra: '21-dec-2026'
+  etiqueta: 'commissie stemt in met cannabisreform; plenaire stemming nog uitstaan'
+  datos:
+    - texto: 'Commissie wetgeving en justitie stemt in op 21 december'
+    - texto: 'Gereguleerde teelt, productie voor zeldzame ziekten'
+    - texto: 'Definitieve plenaire stemming nog uitstaand'
 ---
 
 De **Nationale Vergadering van Zuid-Korea** heeft een belangrijke stap gezet richting toegang tot cannabisgeneesmiddelen: de commissie voor wetgeving en justitie keurde op maandag 21 december 2026 een hervorming van de Wet op de controle van verdovende middelen goed die gereguleerde cannabis-teelt en binnenlandse productie van cannabinoïde-geneesmiddelen voor zeldzame ziekten mogelijk zou maken.
