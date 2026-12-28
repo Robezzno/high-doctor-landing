@@ -106,6 +106,46 @@ const TITULAR_NEGATIVO = [
 /** Publicidad y afiliados: esta web no lleva. */
 const URL_PUBLICITARIA = /(amzn\.to|[?&](tag|ref|aff|affid|aff_id|utm_[a-z]+|partner|awc)=|\/ref=|awin1\.com|tradedoubler|shareasale)/i;
 
+/** Palabras sueltas en inglés que no deben aparecer en una noticia de otro idioma. */
+const INGLES_POR_IDIOMA = {
+  es: ['cultivate', 'showed', 'pilot', 'program', 'committee', 'plenary', 'approve', 'approved', 'approves', 'government', 'declared', 'declare'],
+  de: ['cultivate', 'showed', 'pilot', 'program', 'committee', 'plenary', 'approve', 'approved', 'approves', 'government', 'declared', 'declare'],
+  fr: ['cultivate', 'showed', 'pilot', 'program', 'committee', 'plenary', 'approve', 'approved', 'approves', 'government', 'declared', 'declare'],
+  it: ['cultivate', 'showed', 'pilot', 'program', 'committee', 'plenary', 'approve', 'approved', 'approves', 'government', 'declared', 'declare'],
+  pt: ['cultivate', 'showed', 'pilot', 'program', 'committee', 'plenary', 'approve', 'approved', 'approves', 'government', 'declared', 'declare'],
+  nl: ['cultivate', 'showed', 'pilot', 'program', 'committee', 'plenary', 'approve', 'approved', 'approves', 'government', 'declared', 'declare'],
+  pl: ['cultivate', 'showed', 'pilot', 'committee', 'plenary', 'approve', 'approved', 'approves', 'government', 'declared', 'declare'],
+};
+
+/** Dominios de prensa vetados como fuente primaria (fuente oficial obligatoria, METODOLOGIA §3). */
+const DOMINIOS_PRENSA = [
+  'koreajoongangdaily.com', 'koreatimes.co.kr', 'koreaherald.com',
+  'nytimes.com', 'washingtonpost.com', 'theguardian.com', 'bbc.com', 'bbc.co.uk',
+  'cnn.com', 'reuters.com', 'apnews.com', 'afp.com',
+  'elpais.com', 'elmundo.es', 'abc.es', 'lavanguardia.com', 'elespanol.com',
+  'lemonde.fr', 'lefigaro.fr', 'liberation.fr',
+  'sueddeutsche.de', 'faz.net', 'welt.de', 'derstandard.at',
+  'corriere.it', 'repubblica.it', 'lastampa.it',
+  'folha.uol.com.br', 'estadao.com.br', 'oglobo.globo.com',
+  'nrc.nl', 'volkskrant.nl', 'telegraaf.nl',
+  'gazeta.pl', 'wyborcza.pl', 'rp.pl', 'onet.pl',
+];
+
+/** Patrón de dominios que huelen a prensa (contienen news, times, herald, daily…). */
+const HUELE_A_PRENSA = /(news|times|herald|daily|post|tribune|gazette|reuters|apnews|afp\.com|cnn|bbc|elpais|elmundo|lemonde|lefigaro|sueddeutsche|faz\.net|welt|corriere|repubblica|estadao|oglobo|volkskrant|telegraaf|gazeta|wyborcza|onet)\./i;
+
+/** Días de la semana por idioma, para detectar que la fecha no cuadra con el día citado. */
+const DIA_SEMANA = {
+  es: { lunes: 1, martes: 2, miércoles: 3, miercoles: 3, jueves: 4, viernes: 5, sábado: 6, sabado: 6, domingo: 0 },
+  en: { monday: 1, tuesday: 2, wednesday: 3, thursday: 4, friday: 5, saturday: 6, sunday: 0 },
+  de: { montag: 1, dienstag: 2, mittwoch: 3, donnerstag: 4, freitag: 5, samstag: 6, sonntag: 0 },
+  fr: { lundi: 1, mardi: 2, mercredi: 3, jeudi: 4, vendredi: 5, samedi: 6, dimanche: 0 },
+  it: { lunedì: 1, lunedi: 1, martedì: 2, martedi: 2, mercoledì: 3, mercoledi: 3, giovedì: 4, giovedi: 4, venerdì: 5, venerdi: 5, sabato: 6, domenica: 0 },
+  pt: { segunda: 1, terça: 2, terca: 2, quarta: 3, quinta: 4, sexta: 5, sábado: 6, sabado: 6, domingo: 0 },
+  nl: { maandag: 1, dinsdag: 2, woensdag: 3, donderdag: 4, vrijdag: 5, zaterdag: 6, zondag: 0 },
+  pl: { poniedziałek: 1, poniedzialek: 1, wtorek: 2, środa: 3, sreda: 3, czwartek: 4, piątek: 5, piatek: 5, sobota: 6, niedziela: 0 },
+};
+
 /**
  * Separa frontmatter y cuerpo. Devuelve `{ crudo, datos, cuerpo, error }`.
  */
@@ -119,6 +159,56 @@ export function leerNoticia(texto) {
   } catch (e) {
     return { error: `YAML inválido: ${String(e.message).split('\n')[0]}` };
   }
+}
+
+/** Palabras sueltas en inglés dentro del título, sumario o cuerpo de una noticia de otro idioma. */
+export function palabrasForaneas(texto, lang) {
+  const lista = INGLES_POR_IDIOMA[lang];
+  if (!lista) return [];
+  const encontrado = [];
+  for (const palabra of lista) {
+    const re = new RegExp(`\\b${palabra}\\b`, 'i');
+    if (re.test(String(texto ?? ''))) encontrado.push(palabra);
+  }
+  return encontrado;
+}
+
+/** Devuelve el dominio de una URL si es de prensa (vetado) o si huele a prensa. */
+export function fuenteEsPrensa(url) {
+  let dominio;
+  try { dominio = new URL(String(url ?? '')).hostname.toLowerCase().replace(/^www\./, ''); } catch { return null; }
+  if (DOMINIOS_PRENSA.includes(dominio)) return dominio;
+  if (HUELE_A_PRENSA.test(dominio)) return dominio;
+  return null;
+}
+
+/** Detecta si el sumario afirma una aprobación que el cuerpo solo sitúa en comisión (sin pleno). */
+export function entradillaExcedeCuerpo(sumario, cuerpo, categoria) {
+  if (categoria !== 'legislacion') return null;
+  const s = String(sumario ?? '').toLowerCase();
+  const c = String(cuerpo ?? '').toLowerCase();
+  const afirmaAprobacion = /aprueba(n)?|aprobó|aprueban|aprobada|aprobado|approve[ds]?|approves|passes|passed|vota(n)?|votó|votan|approv[a]?|approvano|aprov[a]?|aprovam|keurt|keurde|zatwierdza|zatwierdził/.test(s);
+  const mencionaComision = /comisi[oó]n|commission|comitato|comiss[a]o|commissie|komisja|ausschuss|komitee/.test(c);
+  const mencionaPleno = /pleno|plenary|pl[ée]ni[ée]re|plenario|plenaire|plenar|plenarne|plenario/.test(c);
+  if (afirmaAprobacion && mencionaComision && !mencionaPleno) {
+    return 'el sumario dice que aprobó pero el cuerpo solo menciona una comisión (sin pleno): ajusta el sumario al cuerpo';
+  }
+  return null;
+}
+
+/** Detecta si el texto cita un día de la semana que no cuadra con la fecha de la noticia. */
+export function diaSemanaIncoherente(fecha, texto, lang) {
+  const dias = DIA_SEMANA[lang];
+  if (!dias) return null;
+  const diaReal = new Date(String(fecha ?? '')).getUTCDay();
+  const t = String(texto ?? '').toLowerCase();
+  for (const [nombre, numero] of Object.entries(dias)) {
+    if (new RegExp(`\\b${nombre}\\b`, 'i').test(t) && numero !== diaReal) {
+      const diaCorrecto = Object.entries(dias).find(([, n]) => n === diaReal)?.[0] ?? '';
+      return `el texto cita "${nombre}" pero la fecha ${fecha} es un ${diaCorrecto}`;
+    }
+  }
+  return null;
 }
 
 /** Líneas del frontmatter cuyo valor de texto no va entre comillas. */
@@ -249,6 +339,28 @@ export function comprobarNoticia(n, o = {}) {
   if (/^(##\s*)?(Qué ha pasado|What happened)/im.test(cuerpo) && /^## (Contexto|Context)\s*$/im.test(cuerpo)) {
     avisos.push('usa la plantilla antigua del bot (Qué ha pasado / Contexto): la estructura fija es otra');
   }
+
+  // --- Inglés suelto en noticias de otro idioma ---
+  const idioma = n.lang;
+  if (idioma !== 'en') {
+    const todo = `${d.title}\n${d.summary ?? ''}\n${cuerpo}`;
+    const foraneas = palabrasForaneas(todo, idioma);
+    if (foraneas.length) estricto(`palabras en inglés sueltas en ${idioma}: ${foraneas.join(', ')}`);
+  }
+
+  // --- Fuente de prensa en vez de oficial ---
+  if (d.source && texto(d.source.url)) {
+    const prensa = fuenteEsPrensa(d.source.url);
+    if (prensa) estricto(`source.url es un dominio de prensa (${prensa}): toda noticia enlaza su fuente primaria oficial, no un periódico`);
+  }
+
+  // --- Sumario que afirma más que el cuerpo (trámite legislativo) ---
+  const exceso = entradillaExcedeCuerpo(d.summary, cuerpo, d.category);
+  if (exceso) estricto(exceso);
+
+  // --- Día de la semana incoherente con la fecha ---
+  const inco = diaSemanaIncoherente(fecha, `${d.title}\n${d.summary ?? ''}\n${cuerpo}`, idioma);
+  if (inco) estricto(inco);
 
   // --- Cautelas sanitarias ---
   const todo = `${d.title}\n${d.summary}\n${d.instagramHook ?? ''}\n${cuerpo}`;
