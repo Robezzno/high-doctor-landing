@@ -1,7 +1,7 @@
 ---
 title: 'Südkorea öffnet die Tür zur nationalen Herstellung von Cannabis-Medikamenten'
-summary: 'Das südkoreanische Parlament billigt in Ausschuss eine Reform, die den Anbau von Cannabis und die Herstellung nationaler Medikamente für seltene und schwer behandelbare Krankheiten ermöglichen würde, die derzeit von Importen abhängig sind.'
-date: 2026-12-24
+summary: 'Das südkoreanische Parlament billigt eine Reform, die Cannabis-Anbau und nationale Medikamentenherstellung für seltene Krankheiten ermöglichen würde.'
+date: 2026-12-28
 lang: de
 translationKey: south-korea-medical-cannabis-production-bill
 category: salud
