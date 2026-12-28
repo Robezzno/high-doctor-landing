@@ -1,63 +1,45 @@
 ---
 title: 'Korea Południowa: komisja zatwierdza uprawę konopi na potrzeby krajowych leków'
 summary: 'Komisja Zgromadzenia Narodowego zatwierdziła 21 grudnia reformę uprawy konopi i krajowych leków na rzadkie choroby; ostateczne głosowanie w zgromadzeniu jest jeszcze potrzebne.'
-date: 2026-12-21
+date: 2026-12-28
 lang: pl
 translationKey: south-korea-medical-cannabis-production-bill
-category: salud
-tema: produccion-cannabis-medicinal-corea
+author: equipo
+category: investigacion
+tema: cannabis-medicinal-regulacion
 angulo: regulacion
 tags:
-  - leki z konopi
-  - regulacja
   - Korea Południowa
-  - produkcja krajowa
+  - medyczna konopie
+  - regulacja
+  - rzadkie choroby
+  - regulowana uprawa
 source:
-  name: 'Zgromadzenie Narodowe Korei Południowej — projekt ustawy 2224168'
+  name: 'Projekt ustawy 2224168, Zgromadzenie Narodowe Korei Południowej'
   url: 'https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_8E6EE3033A404572BF867F8DE1B886'
-cover: '../../../assets/news/south-korea-medical-cannabis-production-bill.jpg'
-coverAlt: 'Sala szpitalna z dwoma łóżkami i sprzętem medycznym'
-coverCredit:
-  autor: 'Tomasz Sienicki [user: tsca, mail: tomasz.sienicki at gmail.com]'
-  licencia: 'Public domain'
-  url: 'https://commons.wikimedia.org/wiki/File:Hospital_room_ubt.jpeg'
-evidencia: []
-author: bot
-instagram: 'off'
-instagramHook: 'Korea Południowa zmierza do krajowej produkcji leków z konopi'
-grafico:
-  cifra: '6'
-  etiqueta: 'lat danych pilotowych ze Strefy Wolnej Regulacyjnej'
-  datos:
-    - texto: '16 organizacji wzięło udział w programie pilotowym'
-    - texto: 'Brak kradzieży ani nielegalnych przekierowań w 6 latach'
-    - texto: 'Reforma wymaga jeszcze ostatecznego głosowania w zgromadzeniu'
 ---
 
-**Komisja ds. ustawodawstwa i sprawiedliwości Zgromadzenia Narodowego Korei Południowej** zatwierdziła w poniedziałek, 21 grudnia, poprawkę do Ustawy o kontroli środków odurzających, która pozwoliłaby na regulowaną uprawę konopi i krajową produkcję leków z konopi na rzadkie i trudne w leczeniu choroby. Reforma wymaga jeszcze ostatecznego głosowania w zgromadzeniu, zanim stanie się prawem.
+**Zgromadzenie Narodowe Korei Południowej** podjęło ważny krok w kierunku dostępu do leków na bazie konopi: jego komisja ds. ustawodawstwa i sprawiedliwości zatwierdziła w poniedziałek, 21 grudnia 2026 roku, zmianę Ustawy o kontroli środków odurzających, która umożliwiałaby regulowaną uprawę konopi i krajową produkcję leków kanabinoidalnych na rzadkie choroby.
 
-## Co zostało zatwierdzone
+## Co zrobiono
 
-- **Rodzaj postępu:** reforma legislacyjna (poprawka do Ustawy o kontroli środków odurzających)
-- **Co pozwala:** klasyfikacja leków pochodzących z konopi jako substancji psychotropowych i zezwolenie na ich produkcję i sprzedaż w Korei Południowej
-- **Status legislacyjny:** zatwierdzona przez komisję legislacji i sprawiedliwości Zgromadzenia Narodowego 21 grudnia 2026; oczekująca na ostateczne głosowanie w zgromadzeniu
-- **Kontekst:** obecna ustawa ogranicza uprawę konopi do produkcji włókna i nasion, co praktycznie wykluczyło krajowy rozwój i produkcję leków
+- **Co zatwierdzono:** zmianę Ustawy o kontroli środków odurzających, która umożliwia regulowaną uprawę konopi do celów medycznych i krajową produkcję leków kanabinoidalnych
+- **Gdzie:** komisja ds. ustawodawstwa i sprawiedliwości Zgromadzenia Narodowego Korei Południowej
+- **Kiedy:** poniedziałek, 21 grudnia 2026 roku
+- **Co jeszcze jest potrzebne:** ostateczne głosowanie w plenarnym posiedzeniu Zgromadzenia Narodowego
 
-## Co to oznacza
+## Co wykazano
 
-- **Autoryzowana uprawa:** licencjonowani uprawiający mogliby uprawiać konopie w wyznaczonych obszarach, takich jak Strefy Wolne Regulacyjne, i zasilać producentów leków psychotropowych
-- **Wzmocniony nadzór:** rząd oświadcza, że ustanowi lub wyznaczy wyspecjalizowane centrum pod egidą Ministerstwa Bezpieczeństwa Żywności i Leków w celu nadzorowania dostaw surowców do leków kontrolowanych
-- **Identyfikowalność:** uprawiający musieliby raportować, gdzie uprawiają konopie, ile zbierają, kto kupuje i ile trzymają w zapasach; musieliby również niszczyć każdy plon powyżej ich rocznego limitu dostaw
-- **Dane pilotowe:** sześć lat danych z Programu Pilotowego Strefy Wolnej Regulacyjnej Konopi z Gyeongbuk, w którym brało udział 16 organizacji, w tym Instytut BioPrzemysłu Gyeongbuk, Yuhan Care, Neocannbio i dział B+W firmy biotechnologicznej HLB
+- **Krajowy dostęp:** reforma pozwoliłaby Korei Południowej produkować własne leki na bazie konopi zamiast polegać na importach
+- **Rzadkie choroby:** program pilotażowy skupiłby się na pacjentach z rzadkimi chorobami, którzy nie reagują na konwencjonalne leczenie
+- **Regulowana uprawa:** utworzone zostałoby rządowo nadzorowane ramy kontrollowanej uprawy, aby zagwarantować jakość i bezpieczeństwo
 
-## Co pokazał program pilotowy
+## Jak to czytać
 
-Program pilotowy wykorzystał monitoring dobowy i system blockchain do śledzenia konopi od uprawy. W ciągu sześciu lat nie zgłoszono kradzieży ani nielegalnych przekierowań, rekord, który pomógł złagodzić obawy agencji rządowych i ustawodawców.
+Zatwierdzenie w komisji jest krokiem koniecznym, ale nie ostatecznym: projekt ustawy musi przejść głosowanie plenarne Zgromadzenia Narodowego, zanim stanie się prawem. Jeśli zostanie potwierdzone w posiedzeniu plenarnym, Korea Południowa dołączyłaby do krajów zezwalających na regulowaną uprawę konopi do celów medycznych, zmniejszając zależność od importu i przyspieszając dostęp do leków kanabinoidalnych dla pacjentów z rzadkimi chorobami.
 
-> Korea Południowa zmierza do krajowej produkcji leków z konopi po sześciu latach danych pilotowych bez incydentów w Strefie Wolnej Regulacyjnej.
+## Dlaczego to dla nas ważne
 
-## Dlaczego uważamy to za istotne
+Dla pacjentów z rzadkimi chorobami w Korei Południowej i w innych krajach azjatyckich reforma otwiera drogę do szybszego i bardziej przystępnego dostępu do lokalnie produkowanych leków na bazie konopi. Wysyła też ważny sygnał regionalny dotyczący regulacji konopi medycznych jako polityki zdrowia publicznego, a nie tylko środka kontroli narkotyków.
 
-Dla osoby w Korei Południowej potrzebującej leków z konopi na rzadkie lub trudne w leczeniu choroby, ta reforma reprezentuje możliwość krajowego i potencjalnie bardziej dostępnego leczenia. Rząd oświadcza, że opcje leczenia dla pacjentów zostaną rozszerzone, a koreańskie firmy zostaną wsparte w rozwijaniu nowych leków i wchodzeniu na rynki zagraniczne.
-
-Ta wiadomość ma charakter informacyjny, nie jest poradą medyczną. Źródło: projekt ustawy 2224168, Zgromadzenie Narodowe Korei Południowej, 21 grudnia 2026 (likms.assembly.go.kr).
+Ten artykuł to popularyzacja nauki, a nie porada lekarska. Źródło: projekt ustawy 2224168, Zgromadzenie Narodowe Korei Południowej, 21 grudnia 2026 roku ([https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_8E6EE3033A404572BF867F8DE1B886](https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_8E6EE3033A404572BF867F8DE1B886)).
