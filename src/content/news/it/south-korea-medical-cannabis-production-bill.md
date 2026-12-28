@@ -1,7 +1,7 @@
 ---
-title: 'La Corea del Sud apre la porta alla produzione nazionale di medicinali a base di cannabis'
-summary: 'Il parlamento sudcoreano approva una riforma che consentirebbe la coltivazione di cannabis e la produzione di medicinali nazionali per malattie rare.'
-date: 2026-12-28
+title: 'Corea del Sud: commissione approva coltivazione di cannabis per medicinali nazionali'
+summary: 'La commissione dell’Assemblea Nazionale ha approvato il 21-dic una riforma per la cannabis terapeutica e i medicinali nazionali contro malattie rare; voto finale in attesa.'
+date: 2026-12-21
 lang: it
 translationKey: south-korea-medical-cannabis-production-bill
 category: salud
@@ -13,10 +13,10 @@ tags:
   - Corea del Sud
   - produzione nazionale
 source:
-  name: 'The Korea JoongAng Daily'
-  url: 'https://www.koreajoongangdaily.com/korea/bill-to-allow-medical-cannabis-production-in-korea-clears-key-committee/13039124'
+  name: 'Assemblea Nazionale della Corea del Sud — disegno di legge 2224168'
+  url: 'https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_8E6EE3033A404572BF867F8DE1B886'
 cover: '../../../assets/news/south-korea-medical-cannabis-production-bill.jpg'
-coverAlt: "Camera d'ospedale con due letti e attrezzature mediche"
+coverAlt: 'Camera d’ospedale con due letti e attrezzature mediche'
 coverCredit:
   autor: 'Tomasz Sienicki [user: tsca, mail: tomasz.sienicki at gmail.com]'
   licencia: 'Public domain'
@@ -34,19 +34,19 @@ grafico:
     - texto: 'La riforma necessita ancora di una votazione finale in assemblea'
 ---
 
-Il **parlamento sudcoreano** ha approvato in commissione un emendamento alla legge sul controllo degli stupefacenti che consentirebbe la coltivazione regolamentata e la produzione nazionale di medicinali a base di cannabis per malattie rare e di difficile trattamento. La notizia, pubblicata il 24 dicembre 2026, segna un passo significativo verso la riduzione dell'attuale dipendenza dalle importazioni.
+La **commissione per la legislazione e la giustizia dell’Assemblea Nazionale** ha approvato lunedì 21 dicembre un emendamento alla legge sul controllo degli stupefacenti che consentirebbe la coltivazione regolamentata di cannabis e la produzione nazionale di medicinali a base di cannabis per malattie rare e di difficile trattamento. La riforma attende ancora la votazione finale dell'assemblea prima di diventare legge.
 
 ## Cosa è stato approvato
 
 - **Tipo di progresso:** riforma legislativa (emendamento alla legge sul controllo degli stupefacenti)
 - **Cosa consente:** classificazione dei medicinali derivati dalla cannabis come sostanze psicotrope e autorizzazione della loro produzione e vendita in Corea del Sud
-- **Stato legislativo:** approvato dalla commissione per la legislazione e la giustizia dell'Assemblea Nazionale il 22 dicembre; in attesa della votazione finale dell'assemblea
+- **Stato legislativo:** approvato dalla commissione per la legislazione e la giustizia dell'Assemblea Nazionale il 21 dicembre 2026; in attesa della votazione finale dell'assemblea
 - **Contesto:** la legge attuale limita la coltivazione di cannabis alla produzione di fibre e semi, il che ha praticamente escluso lo sviluppo e la produzione nazionale di medicinali
 
 ## Cosa implica
 
 - **Coltivazione autorizzata:** i coltivatori autorizzati potrebbero coltivare cannabis in aree designate, come le zone franche normative, e rifornire i produttori di medicinali psicotropi
-- **Supervisione potenziata:** il governo pianifica di stabilire o designare un centro specializzato sotto il Ministero della Sicurezza Alimentare e dei Farmaci per supervisionare la fornitura di materie prime per medicinali controllati
+- **Supervisione potenziata:** il governo dichiara che istituirà o designerà un centro specializzato sotto il Ministero della Sicurezza Alimentare e dei Farmaci per supervisionare la fornitura di materie prime per medicinali controllati
 - **Tracciabilità:** i coltivatori dovrebbero dichiarare dove coltivano la cannabis, quanto raccolgono, chi la compra e quanto tengono in magazzino; dovrebbero anche distruggere qualsiasi raccolto che superi il loro limite annuale di fornitura
 - **Dati pilota:** sei anni di dati dal Programma Pilota della Zona Franca Normativa della Canapa di Gyeongbuk, che ha coinvolto 16 organizzazioni tra cui l'Istituto di Bio Industria di Gyeongbuk, Yuhan Care, Neocannbio e la divisione R&D dell'azienda biotecnologica HLB
 
@@ -58,6 +58,6 @@ Il programma pilota ha utilizzato un monitoraggio h24 e un sistema blockchain pe
 
 ## Perché ci sembra rilevante
 
-Per una persona in Corea del Sud che ha bisogno di medicinali a base di cannabis per malattie rare o di difficile trattamento, questa riforma rappresenta la possibilità di un trattamento nazionale e potenzialmente più accessibile. Il governo dichiarerà che le opzioni di trattamento per i pazienti saranno ampliate e che le aziende sudcoreane saranno sostenute mentre sviluppano nuovi farmaci ed entrano nei mercati esteri.
+Per una persona in Corea del Sud che ha bisogno di medicinali a base di cannabis per malattie rare o di difficile trattamento, questa riforma rappresenta la possibilità di un trattamento nazionale e potenzialmente più accessibile. Il governo dichiara che le opzioni di trattamento per i pazienti saranno ampliate e che le aziende sudcoreane saranno sostenute nello sviluppo di nuovi farmaci e nell'ingresso nei mercati esteri.
 
-Questa notizia è a scopo informativo, non è un consiglio medico. Fonte: Choi Hyun-Ju, *The Korea JoongAng Daily*, 2026 ([koreajoongangdaily.com](https://www.koreajoongangdaily.com/korea/bill-to-allow-medical-cannabis-production-in-korea-clears-key-committee/13039124)).
+Questa notizia è a scopo informativo, non è un consiglio medico. Fonte: disegno di legge 2224168, Assemblea Nazionale della Corea del Sud, 21 dicembre 2026 (likms.assembly.go.kr).
