@@ -5,6 +5,12 @@ date: 2026-12-28
 lang: de
 translationKey: south-korea-medical-cannabis-production-bill
 author: equipo
+cover: '../../../assets/news/south-korea-medical-cannabis-production-bill.jpg'
+coverAlt: 'Gebäude der Nationalversammlung Südkoreas in Yeouido, Seoul'
+coverCredit:
+  autor: 'Alain Seguin at Flickr, from Ottawa, Canada'
+  licencia: 'CC BY-SA 3.0'
+  url: 'https://commons.wikimedia.org/wiki/File:Korea-Seoul-Yeouido-National_Assembly_Building-01.jpg'
 category: investigacion
 tema: cannabis-medicinal-regulacion
 angulo: regulacion
@@ -17,6 +23,13 @@ tags:
 source:
   name: 'Gesetzesentwurf 2224168, Nationalversammlung Südkorea'
   url: 'https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_8E6EE3033A404572BF867F8DE1B886'
+grafico:
+  cifra: '21-Dez-2026'
+  etiqueta: 'Ausschuss befürwortet Cannabisreform; Plenarabstimmung steht aus'
+  datos:
+    - texto: 'Ausschuss für Gesetzgebung und Justiz stimmte am 21.12. zu'
+    - texto: 'Regulierter Anbau, Herstellung in Korea für seltene Krankheiten'
+    - texto: 'Endgültige Plenarabstimmung noch ausstehend'
 ---
 
 Die **Nationalversammlung Südkoreas** hat einen wichtigen Schritt in Richtung Zugang zu Cannabis-Medikamenten gemacht: Ihr Ausschuss für Gesetzgebung und Justiz billigte am Montag, dem 21. Dezember 2026, eine Änderung des Betäubungsmittelkontrollgesetzes, die den regulierten Cannabis-Anbau und die inländische Herstellung von Cannabinoid-Medikamenten für seltene Krankheiten ermöglichen würde.
