@@ -1,7 +1,7 @@
 ---
 title: 'South Korea opens the door to domestic medical cannabis production'
-summary: 'The South Korean Parliament approves in committee a reform that would allow cannabis cultivation and the manufacture of domestic medicines for rare and hard-to-treat diseases, currently dependent on imports.'
-date: 2026-12-24
+summary: 'South Korea's Parliament approves a reform allowing domestic cannabis cultivation and medicine production for rare diseases.'
+date: 2026-12-28
 lang: en
 translationKey: south-korea-medical-cannabis-production-bill
 category: salud

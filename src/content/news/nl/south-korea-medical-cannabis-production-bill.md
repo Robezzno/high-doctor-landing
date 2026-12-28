@@ -1,7 +1,7 @@
 ---
 title: 'Zuid-Korea opent de deur naar nationale productie van cannabis-geneesmiddelen'
-summary: 'Het Zuid-Koreaanse parlement gooit in committee een hervorming goed die kweken van cannabis en fabricage van nationale geneesmiddelen voor zeldzame en moeilijk behandelbare ziekten zou toestaan, die nu afhankelijk van invoer zijn.'
-date: 2026-12-24
+summary: 'Het Zuid-Koreaanse parlement keurt een hervorming goed die cannabis teelt en nationale medicijnproductie voor zeldzame ziekten zou toestaan.'
+date: 2026-12-28
 lang: nl
 translationKey: south-korea-medical-cannabis-production-bill
 category: salud
@@ -31,7 +31,7 @@ grafico:
   datos:
     - texto: '16 organisaties namen deel aan het pilotprogramma'
     - texto: 'Geen diefstal of illegale omleiding in 6 jaar'
-    - texto: 'De hervorming heeft nog een finale stem in de plenaire vergadering nodig'
+    - texto: 'Nodig finale stemming in de plenaire vergadering'
 ---
 
 Het **Zuid-Koreaanse parlement** heeft in committee een wijziging op de Opiumwet goedgekeurd die gereguleerde kweken en nationale productie van cannabisbasis-geneesmiddelen voor zeldzame en moeilijk behandelbare ziekten zou toestaan. Het nieuws, gepubliceerd op 24 december 2026, markeert een belangrijke stap richting het verminderen van de huidige afhankelijkheid van invoer.

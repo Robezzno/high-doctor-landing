@@ -1,7 +1,7 @@
 ---
 title: 'Corea del Sur abre la puerta a la producción nacional de medicamentos de cannabis'
-summary: 'El Parlamento surcoreano aprueba en comisión una reforma que permitiría cultivar cannabis y fabricar medicamentos nacionales para enfermedades raras y de difícil tratamiento, hasta ahora dependientes de importaciones.'
-date: 2026-12-24
+summary: 'El Parlamento surcoreano aprueba una reforma que permitiría cultivar cannabis y fabricar medicamentos nacionales para enfermedades raras.'
+date: 2026-12-28
 lang: es
 translationKey: south-korea-medical-cannabis-production-bill
 category: salud

@@ -1,7 +1,7 @@
 ---
 title: 'Korea Południowa otwiera drogę do krajowej produkcji leków z konopi'
 summary: 'Parlament Korei Południowej zatwierdza w komisji reformę, która pozwoliłaby na uprawę konopi i produkcję krajowych leków na rzadkie i trudne w leczeniu choroby, obecnie zależne od importu.'
-date: 2026-12-24
+date: 2026-12-28
 lang: pl
 translationKey: south-korea-medical-cannabis-production-bill
 category: salud

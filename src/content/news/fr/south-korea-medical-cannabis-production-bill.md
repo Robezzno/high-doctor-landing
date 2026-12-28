@@ -1,7 +1,7 @@
 ---
 title: 'La Corée du Sud ouvre la voie à la production nationale de médicaments à base de cannabis'
-summary: 'Le parlement sud-coréen approuve en commission une réforme qui permettrait la culture du cannabis et la fabrication de médicaments nationaux pour maladies rares et difficiles à traiter, actuellement dépendantes des importations.'
-date: 2026-12-24
+summary: 'Le parlement sud-coréen approuve une réforme permettant la culture de cannabis et la fabrication de médicaments nationaux pour maladies rares.'
+date: 2026-12-28
 lang: fr
 translationKey: south-korea-medical-cannabis-production-bill
 category: salud
@@ -24,7 +24,7 @@ coverCredit:
 evidencia: []
 author: bot
 instagram: 'off'
-instagramHook: 'La Corée du Sud progresse vers la production nationale de médicaments à base de cannabis'
+instagramHook: 'La Corée du Sud vers la production nationale de médicaments au cannabis'
 grafico:
   cifra: '6'
   etiqueta: 'années de données pilotes de la zone franche réglementaire'

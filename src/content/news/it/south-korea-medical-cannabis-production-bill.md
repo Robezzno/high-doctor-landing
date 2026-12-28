@@ -1,7 +1,7 @@
 ---
 title: 'La Corea del Sud apre la porta alla produzione nazionale di medicinali a base di cannabis'
-summary: 'Il parlamento sudcoreano approva in commissione una riforma che consentirebbe la coltivazione di cannabis e la produzione di medicinali nazionali per malattie rare e di difficile trattamento, attualmente dipendenti dalle importazioni.'
-date: 2026-12-24
+summary: 'Il parlamento sudcoreano approva una riforma che consentirebbe la coltivazione di cannabis e la produzione di medicinali nazionali per malattie rare.'
+date: 2026-12-28
 lang: it
 translationKey: south-korea-medical-cannabis-production-bill
 category: salud
@@ -16,7 +16,7 @@ source:
   name: 'The Korea JoongAng Daily'
   url: 'https://www.koreajoongangdaily.com/korea/bill-to-allow-medical-cannabis-production-in-korea-clears-key-committee/13039124'
 cover: '../../../assets/news/south-korea-medical-cannabis-production-bill.jpg'
-coverAlt: 'Camera d'ospedale con due letti e attrezzature mediche'
+coverAlt: "Camera d'ospedale con due letti e attrezzature mediche"
 coverCredit:
   autor: 'Tomasz Sienicki [user: tsca, mail: tomasz.sienicki at gmail.com]'
   licencia: 'Public domain'
