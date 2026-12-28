@@ -120,7 +120,7 @@ Encargo de Saf: «haz lo de la página propia, intégralo con cuidado».
 - 2026-10-20: prompt 03 — animaciones con GSAP/ScrollTrigger/SplitText/DrawSVG + Lenis y View Transitions (rama `wip/prompt-03-animaciones`, pendiente de merge y publicación). Hero por líneas con subrayado a rotulador, molécula que se dibuja y respira, hilo de progreso `§`, checklist del protocolo, sección pinneada «Cómo trabajamos», microinteracciones y sello APPROVED. Verificado en local: build sin errores, 111 tests en verde, 59,6 KB gzip de JS de animación, reduced-motion y sin JS legibles, CLS 0 y sin long tasks > 100 ms. Capturas en `docs/capturas/03/`.
 
 ## En curso
-- Nada: los prompts 04 y 09 se fusionaron (verificado 2026-12-22: las ramas `feat/contenido` y `feat/seo-qa` ya no existen en el remoto y sus piezas están en main — `src/data/legal.ts`, `docs/capturas/09/`, e2e 47/47). Pendientes de Saf: datos legales del prompt 04 y Lighthouse final + sitemap a Search Console del prompt 09.
+- Nada: los prompts 04 y 09 se fusionaron (verificado 2026-12-22: las ramas `feat/contenido` y `feat/seo-qa` ya no existen en el remoto y sus piezas están en main — `src/data/legal.ts`, `docs/capturas/09/`, e2e 47/47). Pendientes de Saf: datos legales del prompt 04 y envío del sitemap a Search Console del prompt 09 (el Lighthouse final ya está: 98/100/100/100, commit 694fca9).
 
 - 2026-10-20: prompt 04 (rama `feat/contenido`, **sin commit**) — contenido y confianza a falta de los datos de Saf:
   - Textos reescritos en los 8 idiomas: hero con titular < 10 palabras ("Cannabis explicado con ciencia, para quien quiere datos") y fuera las frases vacías ("for a better future", "let's build the future together").
