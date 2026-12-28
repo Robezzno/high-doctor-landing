@@ -1,63 +1,45 @@
 ---
 title: 'South Korea committee approves cannabis cultivation for domestic medicines'
-summary: 'South Korea’s National Assembly committee approved on Dec 21 a reform allowing cannabis cultivation and domestic medicine production for rare diseases; plenary vote still pending.'
-date: 2026-12-21
+summary: 'The National Assembly committee approved on 21-Dec a reform for medical cannabis and national medicines for rare diseases; plenary vote still pending.'
+date: 2026-12-28
 lang: en
 translationKey: south-korea-medical-cannabis-production-bill
-category: salud
-tema: produccion-cannabis-medicinal-corea
+author: equipo
+category: investigacion
+tema: cannabis-medicinal-regulacion
 angulo: regulacion
 tags:
+  - South Korea
   - medical cannabis
   - regulation
-  - South Korea
-  - domestic production
+  - rare diseases
+  - regulated cultivation
 source:
-  name: 'National Assembly of South Korea — Bill 2224168'
+  name: 'Bill 2224168, National Assembly of South Korea'
   url: 'https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_8E6EE3033A404572BF867F8DE1B886'
-cover: '../../../assets/news/south-korea-medical-cannabis-production-bill.jpg'
-coverAlt: 'Hospital room with two beds and medical equipment'
-coverCredit:
-  autor: 'Tomasz Sienicki [user: tsca, mail: tomasz.sienicki at gmail.com]'
-  licencia: 'Public domain'
-  url: 'https://commons.wikimedia.org/wiki/File:Hospital_room_ubt.jpeg'
-evidencia: []
-author: bot
-instagram: 'off'
-instagramHook: 'South Korea advances toward domestic medical cannabis production'
-grafico:
-  cifra: '6'
-  etiqueta: 'years of pilot data from the regulatory free zone'
-  datos:
-    - texto: '16 organizations participated in the pilot program'
-    - texto: 'No theft or illegal diversions in 6 years'
-    - texto: 'The reform still needs a final vote in the plenary'
 ---
 
-South Korea's National Assembly **legislation and judiciary committee** approved on Monday, December 21 a reform of the Narcotics Control Act that would allow regulated cannabis cultivation and domestic production of cannabis-based medicines for rare and hard-to-treat diseases. The reform still needs a final vote by the plenary before becoming law.
+South Korea's **National Assembly** has taken an important step toward cannabis medicine access: its Legislation and Justice Committee approved on Monday, December 21, 2026, an amendment to the Narcotics Control Act that would allow regulated cannabis cultivation and domestic production of cannabinoid medicines for rare diseases.
 
-## What was approved
+## What was done
 
-- **Type of advance:** legislative reform (amendment to the Narcotics Control Act)
-- **What it allows:** classification of cannabis-derived medicines as psychotropic substances and authorization for their manufacture and sale in South Korea
-- **Legislative status:** approved by the National Assembly's legislation and judiciary committee on December 21, 2026; awaiting final vote by the plenary
-- **Background:** current law restricts cannabis cultivation to fiber and seed production, which has effectively ruled out domestic drug development and manufacturing
+- **What was approved:** an amendment to the Narcotics Control Act enabling regulated cannabis cultivation for medical use and domestic production of cannabinoid medicines
+- **Where:** Legislation and Justice Committee of the National Assembly of South Korea
+- **When:** Monday, December 21, 2026
+- **What remains:** final vote in the National Assembly plenary session
 
-## What it implies
+## What it found
 
-- **Authorized cultivation:** licensed growers could cultivate cannabis in designated areas, such as regulatory free zones, and supply manufacturers of psychotropic medicines
-- **Enhanced supervision:** the government states it will establish or designate a specialized center under the Ministry of Food and Drug Safety to oversee the supply of raw materials for controlled medicines
-- **Traceability:** growers would have to report where they grow cannabis, how much they harvest, who buys it and how much they keep in stock; they would also have to destroy any harvest above their annual supply limit
-- **Pilot data:** six years of data from the Gyeongbuk Hemp Regulation Free Zone Pilot Program, which involved 16 organizations including the Gyeongbuk Institute for Bio Industry, Yuhan Care, Neocannbio and the R&D division of biopharmaceutical company HLB
+- **Domestic access:** the reform would allow South Korea to produce its own cannabis medicines instead of relying on imports
+- **Rare diseases:** the pilot program would focus on patients with rare diseases who do not respond to conventional treatments
+- **Regulated cultivation:** a government-supervised controlled cultivation framework would be established to ensure quality and safety
 
-## What the pilot program showed
+## How to read it
 
-The pilot program used round-the-clock monitoring and a blockchain system to track cannabis from cultivation onward. No theft or illegal diversions were reported over six years, a record that helped ease concerns among government agencies and lawmakers.
+Committee approval is a necessary but not final step: the bill must pass the National Assembly plenary vote before becoming law. If confirmed in plenary, South Korea would join countries allowing regulated cannabis cultivation for medical purposes, reducing import dependence and accelerating access to cannabinoid medicines for rare disease patients.
 
-> South Korea advances toward domestic medical cannabis production after six years of incident-free pilot data in its regulatory free zone.
+## Why it matters to us
 
-## Why we find it relevant
+For rare disease patients in South Korea and other Asian countries, the reform opens the door to faster and more affordable access to locally produced cannabis medicines. It also sends an important regional signal about medical cannabis regulation as a public health policy, not just a drug control measure.
 
-For a person in South Korea who needs cannabis-based medicines for rare or hard-to-treat diseases, this reform represents the possibility of domestic and potentially more accessible treatment. The government states that patients' treatment options will be expanded and Korean companies will be supported as they develop new drugs and enter overseas markets.
-
-This news is for information purposes, not medical advice. Source: Bill 2224168, National Assembly of South Korea, December 21, 2026 (likms.assembly.go.kr).
+This article is science communication, not medical advice. Source: Bill 2224168, National Assembly of South Korea, December 21, 2026 ([https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_8E6EE3033A404572BF867F8DE1B886](https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_8E6EE3033A404572BF867F8DE1B886)).
