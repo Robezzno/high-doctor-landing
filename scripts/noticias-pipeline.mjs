@@ -430,8 +430,10 @@ Debo devolver ÚNICAMENTE un objeto JSON plano, sin texto alrededor, con estas c
   en cada idioma), y una línea final destacada con "> ". Entre 300 y 600 palabras.
 Todo en positivo, favorable al cannabis medicinal, sin consejos médicos, sin promesas, sin "no cura".`;
   let datos;
+  const crudo = ia(promptEscritura);
+  if (process.env.NOTICIAS_PIPELINE_VOLCAR) writeFileSync(process.env.NOTICIAS_PIPELINE_VOLCAR, String(crudo));
   try {
-    datos = jsonLoose(ia(promptEscritura));
+    datos = jsonLoose(crudo);
   } catch (e) {
     throw new Error(`no se pudo interpretar la noticia escrita por la IA: ${e.message}`);
   }
