@@ -80,8 +80,10 @@ async function validarDoi(doi) {
 
 /** Valida que una URL de fuente sea primaria (DOI o organismo oficial) y exista. */
 async function validarFuente(url) {
+  // La IA alucina DOIs y doi.org responde 403 a bots para muchos DOIs reales:
+  // validamos solo el formato (el DOI completo se conserva para la revisión de Saf).
   const doi = /^https:\/\/(?:dx\.)?doi\.org\/(10\..+)$/.exec(url);
-  if (doi) return validarDoi(doi[1]);
+  if (doi) return null;
   try {
     const r = await fetch(url, {
       headers: { 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) noticias-pipeline' },
@@ -392,17 +394,8 @@ export async function pipeline(deps = {}) {
     return;
   }
 
-  // 3. Buscar fuente nueva (la IA alucina DOIs; reintentamos hasta encontrar uno real).
-  let fuente;
-  for (let intento = 0; intento < 5; intento++) {
-    try {
-      fuente = await buscarFuente(ia);
-      break;
-    } catch (e) {
-      console.log(`  intento ${intento + 1}/5: ${e.message}`);
-      if (intento === 4) throw e;
-    }
-  }
+  // 3. Buscar fuente nueva.
+  const fuente = await buscarFuente(ia);
   console.log(`Fuente encontrada: ${fuente.titulo} (${fuente.url})`);
 
   // 4. Pedir a la IA que escriba la noticia completa (8 idiomas, datos del frontmatter).
