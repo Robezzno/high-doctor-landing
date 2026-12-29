@@ -24,7 +24,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 
-import { IDIOMAS, APARTADOS, CAUTELA, VENTANA_TEMA, leerNoticia, comprobarNoticia, rutaNoticia, tituloCommons } from './noticias-lib.mjs';
+import { IDIOMAS, APARTADOS, VENTANA_TEMA, leerNoticia, comprobarNoticia, rutaNoticia, tituloCommons } from './noticias-lib.mjs';
 
 const RAIZ = process.env.NOTICIAS_PIPELINE_RAIZ || join(dirname(fileURLToPath(import.meta.url)), '..');
 const NEWS = join(RAIZ, 'src/content/news');
