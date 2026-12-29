@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url';
 
 import { ANGULOS, IDIOMAS, LICENCIA_OK, VENTANA_TEMA, avisosDeFuente, comprobarConjunto, comprobarNoticia, leerNoticia, plegarTitulo, queToca, rutaNoticia, tituloCommons } from './noticias-lib.mjs';
 import { Paro, publicar } from './noticias-publicar.mjs';
+import { pipeline } from './noticias-pipeline.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const NEWS = join(RAIZ, 'src/content/news');
@@ -385,8 +386,9 @@ try {
   else if (orden === 'comprobar-produccion') await comprobarProduccion(resto);
   else if (orden === 'foto') await foto(resto);
   else if (orden === 'publicar') await publicarNoticia(resto);
+  else if (orden === 'pipeline') await pipeline();
   else {
-    console.log('Uso: npm run noticias -- lista [--fuente <url>] | comprobar [--sin-red] [--todas] [--base <rama>] | comprobar-produccion <translationKey> | foto buscar "…" | foto guardar "File:…" <translationKey> | publicar <translationKey>');
+    console.log('Uso: npm run noticias -- lista [--fuente <url>] | comprobar [--sin-red] [--todas] [--base <rama>] | comprobar-produccion <translationKey> | foto buscar "…" | foto guardar "File:…" <translationKey> | publicar <translationKey> | pipeline  (prepara la siguiente noticia y abre PR)');
     process.exit(1);
   }
 } catch (e) {
