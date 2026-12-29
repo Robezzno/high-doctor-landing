@@ -182,7 +182,24 @@ function jsonLoose(texto) {
   try {
     return JSON.parse(m[0]);
   } catch (e) {
-    throw new Error(`JSON inválido en la respuesta de la IA: ${e.message}`);
+    try {
+      // La IA suele devolver saltos de línea crudos DENTRO de las cadenas, que JSON no admite.
+      // Escapamos solo los caracteres de control que están dentro de un string.
+      const s = m[0];
+      let salida = '';
+      let dentro = false;
+      for (let i = 0; i < s.length; i++) {
+        const c = s[i];
+        if (c === '"' && s[i - 1] !== '\\') dentro = !dentro;
+        if (dentro && c === '\n') salida += '\\n';
+        else if (dentro && c === '\r') salida += '\\r';
+        else if (dentro && c === '\t') salida += '\\t';
+        else salida += c;
+      }
+      return JSON.parse(salida);
+    } catch {
+      throw new Error(`JSON inválido en la respuesta de la IA: ${e.message}`);
+    }
   }
 }
 
