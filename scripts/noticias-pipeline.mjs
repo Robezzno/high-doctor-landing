@@ -52,7 +52,7 @@ function ghReal(...args) {
 /** Pide algo a la IA por la pasarela propia: devuelve el texto (string). Reintenta 3 veces ante fallos transitorios (429, etc.). */
 function iaReal(texto) {
   for (let intento = 1; ; intento += 1) {
-    const r = spawnSync('ia', ['preguntar', 'auto', texto], {
+    const r = spawnSync('ia', ['preguntar', 'gratis', texto], {
       cwd: RAIZ, encoding: 'utf8',
       maxBuffer: 64 * 1024 * 1024, timeout: 6 * 60 * 1000,
     });
