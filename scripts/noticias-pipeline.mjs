@@ -236,12 +236,22 @@ Devuelve ÚNICAMENTE un objeto JSON plano con estas claves:
   Termina con esta frase de cautela: "Esta noticia es divulgación, no consejo médico."`;
 
   // Reintento: si la IA no devuelve JSON, llamamos de nuevo con un prompt más estricto.
-  for (let intento = 1; intento <= 2; intento++) {
-    const prompt = intento === 1 ? promptBase : `\
+  for (let intento = 1; intento <= 3; intento++) {
+    let crudo;
+    if (intento <= 2) {
+      const prompt = intento === 1 ? promptBase : `\
 Devuelve SOLO un objeto JSON con los datos de una noticia sobre: ${fuente.titulo} (${fuente.url}).
 Claves: date, category, tema, angulo, slugEs, slugEn, tituloES, resumenES, autores, institucion,
 coverAltES, instagramHookES, tags, grafico, cuerpo. Nada más.`;
-    const crudo = iaFn(prompt);
+      crudo = iaFn(prompt);
+    } else {
+      // Tercer intento: usar un modelo que sigue mejor las instrucciones JSON.
+      const prompt = `\
+Devuelve SOLO JSON con: date, category, tema, angulo, slugEs, slugEn, tituloES, resumenES,
+autores, institucion, coverAltES, instagramHookES, tags, grafico, cuerpo.
+Fuente: ${fuente.titulo} (${fuente.url}). En español, positivo, sin consejos médicos.`;
+      crudo = execFileSync('ia', ['preguntar', 'gpt-4o-mini', prompt], { encoding: 'utf8', timeout: 60000 });
+    }
     if (process.env.NOTICIAS_PIPELINE_VOLCAR) writeFileSync(process.env.NOTICIAS_PIPELINE_VOLCAR, String(crudo));
     try {
       const datos = jsonLoose(crudo);
@@ -266,7 +276,7 @@ coverAltES, instagramHookES, tags, grafico, cuerpo. Nada más.`;
       console.log(`Intento ${intento}: ${e.message}`);
     }
   }
-  throw new Error('La IA no devolvió JSON válido tras 2 intentos');
+  throw new Error('La IA no devolvió JSON válido tras 3 intentos');
 }
 
 /** Traduce la noticia a un idioma. Devuelve { title, summary, coverAlt, instagramHook, tags, graficoEtiqueta, graficoDatos, cuerpo }. */
