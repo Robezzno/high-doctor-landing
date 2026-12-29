@@ -207,7 +207,7 @@ function jsonLoose(texto) {
  * Devuelve un objeto con: date, category, tema, angulo, slugEs, slugEn, tituloES, resumenES,
  * autores, institucion, coverAltES, instagramHookES, tags, grafico, cuerpo. */
 async function escribirES(iaFn, fuente) {
-  const prompt = `
+  const promptBase = `\
 Escribe una noticia de divulgación en español sobre cannabis medicinal basada en esta fuente:
 Título: ${fuente.titulo}
 DOI: ${fuente.doi} (${fuente.url})
@@ -235,26 +235,38 @@ Devuelve ÚNICAMENTE un objeto JSON plano con estas claves:
   de "Cómo leerlo". Entre 280 y 450 palabras. Cifras de la fuente, en positivo, sin consejos médicos.
   Termina con esta frase de cautela: "Esta noticia es divulgación, no consejo médico."`;
 
-  const crudo = iaFn(prompt);
-  if (process.env.NOTICIAS_PIPELINE_VOLCAR) writeFileSync(process.env.NOTICIAS_PIPELINE_VOLCAR, String(crudo));
-  const datos = jsonLoose(crudo);
-  return {
-    date: datos.date || hoy(),
-    category: datos.category || 'investigacion',
-    tema: datos.tema || 'cannabis-medicinal',
-    angulo: datos.angulo || 'ensayo-clinico',
-    slugEs: datos.slugEs || 'noticia-es',
-    slugEn: datos.slugEn || 'news-en',
-    tituloES: datos.tituloES || fuente.titulo,
-    resumenES: datos.resumenES || fuente.resumen,
-    autores: datos.autores || 'equipo',
-    institucion: datos.institucion || 'institución',
-    coverAltES: datos.coverAltES || 'Foto de la noticia',
-    instagramHookES: datos.instagramHookES || fuente.titulo,
-    tags: datos.tags || ['cannabis medicinal'],
-    grafico: datos.grafico || { cifra: '1', etiqueta: 'pacientes', datos: [{ texto: 'resultado' }] },
-    cuerpo: datos.cuerpo || '',
-  };
+  // Reintento: si la IA no devuelve JSON, llamamos de nuevo con un prompt más estricto.
+  for (let intento = 1; intento <= 2; intento++) {
+    const prompt = intento === 1 ? promptBase : `\
+Devuelve SOLO un objeto JSON con los datos de una noticia sobre: ${fuente.titulo} (${fuente.url}).
+Claves: date, category, tema, angulo, slugEs, slugEn, tituloES, resumenES, autores, institucion,
+coverAltES, instagramHookES, tags, grafico, cuerpo. Nada más.`;
+    const crudo = iaFn(prompt);
+    if (process.env.NOTICIAS_PIPELINE_VOLCAR) writeFileSync(process.env.NOTICIAS_PIPELINE_VOLCAR, String(crudo));
+    try {
+      const datos = jsonLoose(crudo);
+      return {
+        date: datos.date || hoy(),
+        category: datos.category || 'investigacion',
+        tema: datos.tema || 'cannabis-medicinal',
+        angulo: datos.angulo || 'ensayo-clinico',
+        slugEs: datos.slugEs || 'noticia-es',
+        slugEn: datos.slugEn || 'news-en',
+        tituloES: datos.tituloES || fuente.titulo,
+        resumenES: datos.resumenES || fuente.resumen,
+        autores: datos.autores || 'equipo',
+        institucion: datos.institucion || 'institución',
+        coverAltES: datos.coverAltES || 'Foto de la noticia',
+        instagramHookES: datos.instagramHookES || fuente.titulo,
+        tags: datos.tags || ['cannabis medicinal'],
+        grafico: datos.grafico || { cifra: '1', etiqueta: 'pacientes', datos: [{ texto: 'resultado' }] },
+        cuerpo: datos.cuerpo || '',
+      };
+    } catch (e) {
+      console.log(`Intento ${intento}: ${e.message}`);
+    }
+  }
+  throw new Error('La IA no devolvió JSON válido tras 2 intentos');
 }
 
 /** Traduce la noticia a un idioma. Devuelve { title, summary, coverAlt, instagramHook, tags, graficoEtiqueta, graficoDatos, cuerpo }. */
