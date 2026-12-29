@@ -287,7 +287,7 @@ function escribirNoticia(key, { fuente, datos }) {
       ...(t.graficoDatos || frontmatterComunes.grafico.datos || []).map((d) => `    - texto: '${esc(d.texto || d)}'`),
       '---',
       '',
-      ...(cuerpoPorIdioma[lang] ? cuerpoPorIdioma[lang].split('\n') : cuerpoGenerico(lang, datos).split('\n')),
+      ...((typeof cuerpoPorIdioma[lang] === 'string' ? cuerpoPorIdioma[lang] : cuerpoPorIdioma[lang]?.cuerpo || cuerpoGenerico(lang, datos))).split('\n'),
       '',
       `Esta noticia es divulgación, no consejo médico. Fuente: ${esc(datos.autores || 'equipo')} y cols., *${esc(fuente.nombre)}*, ${fecha} ([doi:${fuente.doi}](${fuente.url})).`,
       '',
