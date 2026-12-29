@@ -70,13 +70,11 @@ function xReal(cmd, args) {
 
 /** Valida que un DOI exista en doi.org. Devuelve null o mensaje de error. */
 async function validarDoi(doi) {
-  const r = await fetch(`https://doi.org/api/handles/${doi}`, {
+  const r = await fetch(`https://doi.org/${doi}`, {
     headers: { 'user-agent': 'noticias-pipeline/1.0' },
-    signal: AbortSignal.timeout(20000),
+    signal: AbortSignal.timeout(20000), redirect: 'follow',
   });
-  if (!r.ok) return `el DOI ${doi} no existe en doi.org`;
-  const j = await r.json();
-  if (j.responseCode !== 1) return `el DOI ${doi} no existe en doi.org`;
+  if (r.status >= 400) return `el DOI ${doi} no existe en doi.org`;
   return null;
 }
 
