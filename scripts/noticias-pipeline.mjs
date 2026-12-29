@@ -134,7 +134,8 @@ menores, embarazo ni cáncer como solución. Debe ser un avance prometedor conta
 No inventes el DOI: solo uno que exista y puedas citar como https://doi.org/<doi>.`;
   const propuesta = jsonLoose(iaFn(prompt));
   const doi = String(propuesta.doi ?? '').replace(/^10\./, '');
-  const url = `https://doi.org/10.${doi}`;
+  if (!/^10\.\S+$/.test(doi)) throw new Error(`la IA no devolvió un DOI válido: "${propuesta.doi}"`);
+  const url = `https://doi.org/${doi}`;
   if (usadas.has(url)) throw new Error(`la fuente ${url} ya se usó recientemente: busca otra`);
   const fallo = await validarFuente(url);
   if (fallo) throw new Error(fallo);
