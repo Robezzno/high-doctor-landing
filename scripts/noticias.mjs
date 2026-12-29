@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url';
 
 import { ANGULOS, IDIOMAS, LICENCIA_OK, VENTANA_TEMA, avisosDeFuente, comprobarConjunto, comprobarNoticia, leerNoticia, plegarTitulo, queToca, rutaNoticia, tituloCommons } from './noticias-lib.mjs';
 import { Paro, publicar } from './noticias-publicar.mjs';
+import { pipeline } from './noticias-pipeline.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const NEWS = join(RAIZ, 'src/content/news');
