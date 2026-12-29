@@ -3,6 +3,7 @@ node_modules/
 bot/node_modules/
 dist/
 .astro/
+scripts/__pycache__/
 
 # Bytecode de Python (lo dejan los tests de scripts python)
 __pycache__/
