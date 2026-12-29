@@ -4,6 +4,10 @@ bot/node_modules/
 dist/
 .astro/
 
+# Bytecode de Python (lo dejan los tests de scripts python)
+__pycache__/
+*.pyc
+
 # Logs y ficheros del sistema
 npm-debug.log*
 yarn-debug.log*
