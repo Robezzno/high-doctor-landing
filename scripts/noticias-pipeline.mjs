@@ -236,21 +236,25 @@ Devuelve ÚNICAMENTE un objeto JSON plano con estas claves:
   Termina con esta frase de cautela: "Esta noticia es divulgación, no consejo médico."`;
 
   // Reintento: si la IA no devuelve JSON, llamamos de nuevo con un prompt más estricto.
-  for (let intento = 1; intento <= 3; intento++) {
+  for (let intento = 1; intento <= 4; intento++) {
     let crudo;
-    if (intento <= 2) {
+    if (intento <= 3) {
       const prompt = intento === 1 ? promptBase : `\
 Devuelve SOLO un objeto JSON con los datos de una noticia sobre: ${fuente.titulo} (${fuente.url}).
 Claves: date, category, tema, angulo, slugEs, slugEn, tituloES, resumenES, autores, institucion,
 coverAltES, instagramHookES, tags, grafico, cuerpo. Nada más.`;
       crudo = iaFn(prompt);
     } else {
-      // Tercer intento: usar un modelo que sigue mejor las instrucciones JSON.
+      // Cuarto intento: prompt ultraestricto para forzar solo JSON.
       const prompt = `\
-Devuelve SOLO JSON con: date, category, tema, angulo, slugEs, slugEn, tituloES, resumenES,
-autores, institucion, coverAltES, instagramHookES, tags, grafico, cuerpo.
-Fuente: ${fuente.titulo} (${fuente.url}). En español, positivo, sin consejos médicos.`;
-      crudo = execFileSync('ia', ['preguntar', 'gpt-4o-mini', prompt], { encoding: 'utf8', timeout: 60000 });
+IMPORTANTE: Devuelve ÚNICAMENTE un objeto JSON. No incluyas texto antes ni después.
+Estructura: {"date":"YYYY-MM-DD","category":"investigacion","tema":"...","angulo":"...",
+"slugEs":"...","slugEn":"...","tituloES":"...","resumenES":"...","autores":"...",
+"institucion":"...","coverAltES":"...","instagramHookES":"...","tags":["..."],
+"grafico":{"cifra":"...","etiqueta":"...","datos":[{"texto":"..."}]},
+"cuerpo":"..."}
+Fuente: ${fuente.titulo} (${fuente.url}). En español, 280-450 palabras, sin consejos médicos.`;
+      crudo = iaFn(prompt);
     }
     if (process.env.NOTICIAS_PIPELINE_VOLCAR) writeFileSync(process.env.NOTICIAS_PIPELINE_VOLCAR, String(crudo));
     try {
@@ -276,7 +280,7 @@ Fuente: ${fuente.titulo} (${fuente.url}). En español, positivo, sin consejos m�
       console.log(`Intento ${intento}: ${e.message}`);
     }
   }
-  throw new Error('La IA no devolvió JSON válido tras 3 intentos');
+  throw new Error('La IA no devolvió JSON válido tras 4 intentos');
 }
 
 /** Traduce la noticia a un idioma. Devuelve { title, summary, coverAlt, instagramHook, tags, graficoEtiqueta, graficoDatos, cuerpo }. */
@@ -295,7 +299,7 @@ async function traducir(iaFn, lang, es, fuente) {
     nl: 'Dit artikel is informatief, geen medisch advies.',
     pl: 'Ten artykuł ma charakter informacyjny, nie jest poradą medyczną.',
   };
-  const prompt = `
+  const promptBase = `
 Traduce esta noticia al ${nombres[lang]}. Mantén las mismas cifras, institución y fuente.
 Noticia en español:
 ${es.cuerpo}
@@ -315,22 +319,36 @@ Devuelve ÚNICAMENTE un objeto JSON plano con:
   y terminar con la frase de cautela: "${cautela[lang] || cautela.en}".
   Entre 250 y 450 palabras.`;
 
-  const crudo = iaFn(prompt);
-  const datos = jsonLoose(crudo);
-  // La IA puede responder con los textos de un idioma sueltos ({title,…,cuerpo})
-  // o con un objeto grande con `textos[lang]` y `cuerpos[lang]`.
-  const tx = datos.textos?.[lang] ?? datos;
-  const cuerpo = datos.cuerpos?.[lang] ?? datos.cuerpo ?? '';
-  return {
-    title: tx.title || es.tituloES,
-    summary: tx.summary || es.resumenES,
-    coverAlt: tx.coverAlt || es.coverAltES,
-    instagramHook: tx.instagramHook || es.instagramHookES,
-    tags: tx.tags || es.tags,
-    graficoEtiqueta: tx.graficoEtiqueta || es.grafico.etiqueta,
-    graficoDatos: tx.graficoDatos || es.grafico.datos,
-    cuerpo,
-  };
+  // Reintento si la IA no devuelve JSON.
+  for (let intento = 1; intento <= 4; intento++) {
+    const prompt = intento <= 3 ? promptBase : `\
+IMPORTANTE: Devuelve ÚNICAMENTE un objeto JSON. No incluyas texto antes ni después.
+Estructura: {"title":"...","summary":"...","coverAlt":"...","instagramHook":"...","tags":["..."],
+"graficoEtiqueta":"...","graficoDatos":[{"texto":"..."}],"cuerpo":"..."}
+Traduce al ${nombres[lang]}: ${es.cuerpo.slice(0, 200)}...
+Fuente: ${fuente.nombre} (${fuente.url}). 250-450 palabras.`;
+    const crudo = iaFn(prompt);
+    try {
+      const datos = jsonLoose(crudo);
+      // La IA puede responder con los textos de un idioma sueltos ({title,…,cuerpo})
+      // o con un objeto grande con `textos[lang]` y `cuerpos[lang]`.
+      const tx = datos.textos?.[lang] ?? datos;
+      const cuerpo = datos.cuerpos?.[lang] ?? datos.cuerpo ?? '';
+      return {
+        title: tx.title || es.tituloES,
+        summary: tx.summary || es.resumenES,
+        coverAlt: tx.coverAlt || es.coverAltES,
+        instagramHook: tx.instagramHook || es.instagramHookES,
+        tags: tx.tags || es.tags,
+        graficoEtiqueta: tx.graficoEtiqueta || es.grafico.etiqueta,
+        graficoDatos: tx.graficoDatos || es.grafico.datos,
+        cuerpo,
+      };
+    } catch (e) {
+      console.log(`Intento ${intento} (${lang}): ${e.message}`);
+    }
+  }
+  throw new Error(`La IA no devolvió JSON válido tras 4 intentos para ${lang}`);
 }
 
 /** Escribe los 8 ficheros markdown con el frontmatter exacto. */
