@@ -431,7 +431,7 @@ Debo devolver ÚNICAMENTE un objeto JSON plano, sin texto alrededor, con estas c
 Todo en positivo, favorable al cannabis medicinal, sin consejos médicos, sin promesas, sin "no cura".`;
   let datos;
   try {
-    datos = JSON.parse(ia(promptEscritura));
+    datos = jsonLoose(ia(promptEscritura));
   } catch (e) {
     throw new Error(`no se pudo interpretar la noticia escrita por la IA: ${e.message}`);
   }
