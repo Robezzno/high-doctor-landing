@@ -133,14 +133,15 @@ El estudio NO debe tratar de: daño hepático, psicosis, adicción, intoxicació
 menores, embarazo ni cáncer como solución. Debe ser un avance prometedor contado en positivo.
 No inventes el DOI: solo uno que exista y puedas citar como https://doi.org/<doi>.`;
   const propuesta = jsonLoose(iaFn(prompt));
-  const doi = String(propuesta.doi ?? '').replace(/^10\./, '');
-  if (!/^\d+(\.\d+)*\/\S+$/.test(doi)) throw new Error(`la IA no devolvió un DOI válido: "${propuesta.doi}"`);
+  const sufijo = String(propuesta.doi ?? '').replace(/^10\./, '');
+  if (!/^\d+(\.\d+)*\/\S+$/.test(sufijo)) throw new Error(`la IA no devolvió un DOI válido: "${propuesta.doi}"`);
+  const doi = `10.${sufijo}`;
   const url = `https://doi.org/${doi}`;
   if (usadas.has(url)) throw new Error(`la fuente ${url} ya se usó recientemente: busca otra`);
   const fallo = await validarFuente(url);
   if (fallo) throw new Error(fallo);
   return {
-    doi: `10.${doi}`,
+    doi,
     nombre: propuesta.nombre || 'Revista científica',
     url,
     titulo: propuesta.titulo || 'Estudio sobre cannabis medicinal',
