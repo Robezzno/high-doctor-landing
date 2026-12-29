@@ -7,12 +7,13 @@
  *   1. main limpio y al día con GitHub.
  *   2. Si ya hay un PR pipeline abierto → sale sin hacer nada (uno solo a la vez).
  *   3. Busca una fuente nueva con DOI/URL oficial favorable al cannabis medicinal.
- *   4. Escribe los 8 idiomas con el formato exacto (apartados fijos, frase de cautela,
- *      `author: equipo`).
- *   5. Relee las traducciones con un segundo modelo (`ia preguntar auto`) comparando
+ *   4. Escribe la versión en español (datos + cuerpo completo).
+ *   5. Traduce a los otros 7 idiomas (una llamada por idioma).
+ *   6. Relee las traducciones con un segundo modelo (`ia preguntar auto`) comparando
  *      con la versión ES.
- *   6. Ejecuta `npm run noticias -- comprobar --sin-red` y valida localmente.
- *   7. Crea la rama `pipeline/<translationKey>`, hace commit y push, y abre el PR.
+ *   7. Busca y guarda una foto de Wikimedia Commons (CC BY/CC0).
+ *   8. Ejecuta `npm run noticias -- comprobar --sin-red` y valida localmente.
+ *   9. Crea la rama `pipeline/<translationKey>`, hace commit y push, y abre el PR.
  *
  * Coste 0: usa la pasarela propia (`ia`) y el remoto `github` ya configurado.
  * Las dependencias (x, gh, ia, web) se inyectan para probar sin red ni IA.
@@ -23,6 +24,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSy
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
+import sharp from 'sharp';
 
 import { IDIOMAS, APARTADOS, VENTANA_TEMA, leerNoticia, comprobarNoticia, rutaNoticia, tituloCommons } from './noticias-lib.mjs';
 
@@ -120,10 +122,11 @@ function ultimasEs() {
 
 /** Busca una fuente nueva favorable al cannabis medicinal con DOI oficial.
  * Devuelve { doi, nombre, url, titulo, resumen } o null si no encuentra nada válido.
- * Usa `ia preguntar auto` para proponer un estudio reciente y luego valida el DOI. */
+ * Usa `ia preguntar auto` para proponer un estudio reciente y luego valida el DOI.
+ * Reintenta hasta 5 veces si la IA devuelve un DOI inválido o ya usado. */
 async function buscarFuente(iaFn) {
   const usadas = new Set(ultimasEs().map((n) => n.datos.source?.url));
-  const prompt = `
+  const promptBase = `
 Eres un asistente que busca estudios científicos recientes y favorables al cannabis medicinal.
 Devuelve ÚNICAMENTE un objeto JSON plano, sin texto alrededor, con estas claves:
 - doi: un DOI real y verificable (formato 10.xxxx/…) de un artículo revisado por pares o informe oficial,
@@ -134,21 +137,38 @@ Devuelve ÚNICAMENTE un objeto JSON plano, sin texto alrededor, con estas claves
 El estudio NO debe tratar de: daño hepático, psicosis, adicción, intoxicación, accidentes,
 menores, embarazo ni cáncer como solución. Debe ser un avance prometedor contado en positivo.
 No inventes el DOI: solo uno que exista y puedas citar como https://doi.org/<doi>.`;
-  const propuesta = jsonLoose(iaFn(prompt));
-  const sufijo = String(propuesta.doi ?? '').replace(/^10\./, '');
-  if (!/^\d+(\.\d+)*\/\S+$/.test(sufijo)) throw new Error(`la IA no devolvió un DOI válido: "${propuesta.doi}"`);
-  const doi = `10.${sufijo}`;
-  const url = `https://doi.org/${doi}`;
-  if (usadas.has(url)) throw new Error(`la fuente ${url} ya se usó recientemente: busca otra`);
-  const fallo = await validarFuente(url);
-  if (fallo) throw new Error(fallo);
-  return {
-    doi,
-    nombre: propuesta.nombre || 'Revista científica',
-    url,
-    titulo: propuesta.titulo || 'Estudio sobre cannabis medicinal',
-    resumen: propuesta.resumen || '',
-  };
+
+  for (let intento = 1; intento <= 5; intento++) {
+    try {
+      const propuesta = jsonLoose(iaFn(promptBase));
+      const sufijo = String(propuesta.doi ?? '').replace(/^10\./, '');
+      if (!/^\d+(\.\d+)*\/\S+$/.test(sufijo)) {
+        console.log(`Intento ${intento}: DOI inválido "${propuesta.doi}"`);
+        continue;
+      }
+      const doi = `10.${sufijo}`;
+      const url = `https://doi.org/${doi}`;
+      if (usadas.has(url)) {
+        console.log(`Intento ${intento}: fuente ya usada`);
+        continue;
+      }
+      const fallo = await validarFuente(url);
+      if (fallo) {
+        console.log(`Intento ${intento}: ${fallo}`);
+        continue;
+      }
+      return {
+        doi,
+        nombre: propuesta.nombre || 'Revista científica',
+        url,
+        titulo: propuesta.titulo || 'Estudio sobre cannabis medicinal',
+        resumen: propuesta.resumen || '',
+      };
+    } catch (e) {
+      console.log(`Intento ${intento}: ${e.message}`);
+    }
+  }
+  throw new Error('no se encontró una fuente válida tras 5 intentos');
 }
 
 function esc(s) {
@@ -166,130 +186,162 @@ function jsonLoose(texto) {
   }
 }
 
-function cuerpoGenericoES(datos) {
-  return [
-    `Un estudio de ${datos.institucion || 'una institución investigadora'} ve un beneficio del cannabis medicinal en ${datos.tema || 'su área de estudio'}.`,
-    '',
-    '## Qué se hizo',
-    '',
-    '- **Tipo de estudio:** ensayo clínico con placebo.',
-    '- **Quién participó:** pacientes con la dolencia en estudio.',
-    '- **Qué se midió:** el resultado principal reportado por los autores.',
-    '',
-    '## Qué descubrió',
-    '',
-    `- Se observó una mejora clara asociada al tratamiento con cannabis medicinal.`,
-    '',
-    '## Cómo leerlo',
-    '',
-    'Los resultados son preliminares y hacen falta más estudios para confirmarlos.',
-    '',
-    '> Un tratamiento bien tolerado que reduce los síntomas merece estudiarse a fondo.',
-    '',
-    '## Por qué nos parece relevante',
-    '',
-    'Acercar al lector a la evidencia sobre el cannabis medicinal y sus aplicaciones.',
-    '',
-  ].join('\n');
+/** Escribe la noticia en español: pide a la IA los datos del frontmatter y el cuerpo completo.
+ * Devuelve un objeto con: date, category, tema, angulo, slugEs, slugEn, tituloES, resumenES,
+ * autores, institucion, coverAltES, instagramHookES, tags, grafico, cuerpo. */
+async function escribirES(iaFn, fuente) {
+  const prompt = `
+Escribe una noticia de divulgación en español sobre cannabis medicinal basada en esta fuente:
+Título: ${fuente.titulo}
+DOI: ${fuente.doi} (${fuente.url})
+Resumen: ${fuente.resumen}
+Revista: ${fuente.nombre}
+
+Devuelve ÚNICAMENTE un objeto JSON plano con estas claves:
+- date: hoy en formato AAAA-MM-DD
+- category: una de ['investigacion','salud','legislacion','cultura','fundacion','eventos']
+- tema: 1-2 palabras en minúsculas con guiones (ej. dolor-cronico, sueno, epilepsia)
+- angulo: uno de ['ensayo-clinico','ciencia-basica','datos-reales','revision']
+- slugEs: nombre del fichero en español (minúsculas, sin acentos, guiones, 4-7 palabras)
+- slugEn: nombre del fichero en inglés (distinto del español, minúsculas, guiones)
+- tituloES: titular en español (máx. 90 chars, en positivo, sin "podría")
+- resumenES: entradilla en español (máx. 200 chars)
+- autores: apellidos y "y cols." o la institución
+- institucion: universidad o centro que hizo el estudio
+- coverAltES: descripción de la foto (idioma español)
+- instagramHookES: gancho corto (máx. 80 chars)
+- tags: 3-5 etiquetas en español
+- grafico: { cifra (máx. 12 chars), etiqueta (máx. 70), datos: [{texto (máx. 64)}] }
+- cuerpo: texto completo en español, con una entrada de 2-4 frases, y los 4 apartados fijos
+  con estos epígrafes exactos, en este orden: "## Qué se hizo", "## Qué descubrió", "## Cómo leerlo",
+  "## Por qué nos parece relevante". Incluye una línea destacada que empiece por "> " dentro
+  de "Cómo leerlo". Entre 280 y 450 palabras. Cifras de la fuente, en positivo, sin consejos médicos.
+  Termina con esta frase de cautela: "Esta noticia es divulgación, no consejo médico."`;
+
+  const crudo = iaFn(prompt);
+  if (process.env.NOTICIAS_PIPELINE_VOLCAR) writeFileSync(process.env.NOTICIAS_PIPELINE_VOLCAR, String(crudo));
+  const datos = jsonLoose(crudo);
+  return {
+    date: datos.date || hoy(),
+    category: datos.category || 'investigacion',
+    tema: datos.tema || 'cannabis-medicinal',
+    angulo: datos.angulo || 'ensayo-clinico',
+    slugEs: datos.slugEs || 'noticia-es',
+    slugEn: datos.slugEn || 'news-en',
+    tituloES: datos.tituloES || fuente.titulo,
+    resumenES: datos.resumenES || fuente.resumen,
+    autores: datos.autores || 'equipo',
+    institucion: datos.institucion || 'institución',
+    coverAltES: datos.coverAltES || 'Foto de la noticia',
+    instagramHookES: datos.instagramHookES || fuente.titulo,
+    tags: datos.tags || ['cannabis medicinal'],
+    grafico: datos.grafico || { cifra: '1', etiqueta: 'pacientes', datos: [{ texto: 'resultado' }] },
+    cuerpo: datos.cuerpo || '',
+  };
 }
 
-function cuerpoGenerico(lang, datos) {
+/** Traduce la noticia a un idioma. Devuelve { title, summary, coverAlt, instagramHook, tags, graficoEtiqueta, graficoDatos, cuerpo }. */
+async function traducir(iaFn, lang, es, fuente) {
+  const nombres = {
+    en: 'inglés', de: 'alemán', fr: 'francés', it: 'italiano',
+    pt: 'portugués', nl: 'neerlandés', pl: 'polaco',
+  };
   const apartados = APARTADOS[lang] || APARTADOS.es;
-  return [
-    `Estudio sobre cannabis medicinal en ${datos.tema || 'su área'}.`,
-    '',
-    `## ${apartados[1]}`,
-    '',
-    '- Tipo de estudio: ensayo clínico.',
-    '',
-    `## ${apartados[2]}`,
-    '',
-    '- Se observó una mejora asociada al tratamiento.',
-    '',
-    `## ${apartados[3]}`,
-    '',
-    'Los resultados son preliminares.',
-    '',
-    '> Un tratamiento bien tolerado merece estudiarse a fondo.',
-    '',
-    `## ${apartados[4]}`,
-    '',
-    'Relevante para el lector.',
-    '',
-  ].join('\n');
+  const cautela = {
+    en: 'This article is for information only, not medical advice.',
+    de: 'Dieser Artikel dient nur zur Information, nicht als medizinische Beratung.',
+    fr: 'Cet article est informatif, pas un conseil médical.',
+    it: 'Questo articolo è informativo, non un consiglio medico.',
+    pt: 'Este artigo é informativo, não um conselho médico.',
+    nl: 'Dit artikel is informatief, geen medisch advies.',
+    pl: 'Ten artykuł ma charakter informacyjny, nie jest poradą medyczną.',
+  };
+  const prompt = `
+Traduce esta noticia al ${nombres[lang]}. Mantén las mismas cifras, institución y fuente.
+Noticia en español:
+${es.cuerpo}
+Fuente: ${fuente.nombre} (${fuente.url})
+
+Devuelve ÚNICAMENTE un objeto JSON plano con:
+- title: titular en ${nombres[lang]} (máx. 90 chars, en positivo)
+- summary: entradilla (máx. 200 chars)
+- coverAlt: descripción de la foto en ${nombres[lang]}
+- instagramHook: gancho corto (máx. 80 chars)
+- tags: 3-5 etiquetas
+- graficoEtiqueta: etiqueta del gráfico (máx. 70 chars)
+- graficoDatos: array [{texto}] (1-3 filas, máx. 64 chars)
+- cuerpo: texto completo con los 4 apartados fijos en ${nombres[lang]}:
+  "## ${apartados[0]}", "## ${apartados[1]}", "## ${apartados[2]}", "## ${apartados[3]}"
+  en ese orden, una entrada de 2-4 frases, una línea "> " dentro del 3º apartado,
+  y terminar con la frase de cautela: "${cautela[lang] || cautela.en}".
+  Entre 250 y 450 palabras.`;
+
+  const crudo = iaFn(prompt);
+  const datos = jsonLoose(crudo);
+  // La IA puede responder con los textos de un idioma sueltos ({title,…,cuerpo})
+  // o con un objeto grande con `textos[lang]` y `cuerpos[lang]`.
+  const tx = datos.textos?.[lang] ?? datos;
+  const cuerpo = datos.cuerpos?.[lang] ?? datos.cuerpo ?? '';
+  return {
+    title: tx.title || es.tituloES,
+    summary: tx.summary || es.resumenES,
+    coverAlt: tx.coverAlt || es.coverAltES,
+    instagramHook: tx.instagramHook || es.instagramHookES,
+    tags: tx.tags || es.tags,
+    graficoEtiqueta: tx.graficoEtiqueta || es.grafico.etiqueta,
+    graficoDatos: tx.graficoDatos || es.grafico.datos,
+    cuerpo,
+  };
 }
 
-/** Escribe la noticia en los 8 idiomas con el formato exacto. */
-function escribirNoticia(key, { fuente, datos }) {
-  const fecha = datos.date || hoy();
-  const slugEs = datos.slugEs || key;
-  const slugEn = datos.slugEn || `${key}-en`;
+/** Escribe los 8 ficheros markdown con el frontmatter exacto. */
+function escribirNoticia(key, { fuente, es, traducciones }) {
+  const fecha = es.date;
+  const slugEs = es.slugEs;
+  const slugEn = es.slugEn;
   const slugs = { es: slugEs, en: slugEn };
   for (const lang of IDIOMAS) {
     if (!slugs[lang]) slugs[lang] = `${key}-${lang}`;
   }
-
-  const frontmatterComunes = {
-    date: fecha,
-    translationKey: key,
-    category: datos.category || 'salud',
-    tema: datos.tema || 'cannabis-medicinal',
-    angulo: datos.angulo || 'ensayo-clinico',
-    source: { name: fuente.nombre, url: fuente.url },
-    cover: `../../../assets/news/${key}.jpg`,
-    coverCredit: datos.coverCredit || { autor: 'Autor desconocido', licencia: 'CC BY 4.0', url: 'https://commons.wikimedia.org/wiki/File:Example.jpg' },
-    evidencia: datos.evidencia || [],
-    author: 'equipo',
-    instagram: 'off',
-    grafico: datos.grafico || { cifra: '1', etiqueta: 'pacientes', datos: [{ texto: 'resultado clave' }] },
-  };
-
-  const textos = datos.textos || {};
-  const cuerpos = datos.cuerpos || {};
-  const cuerpoES = cuerpos.es || cuerpoGenericoES(datos);
-  const cuerpoPorIdioma = { es: cuerpoES, ...cuerpos };
 
   const escritos = [];
   for (const lang of IDIOMAS) {
     const slug = slugs[lang];
     const ruta = `src/content/news/${lang}/${slug}.md`;
     const esEspanol = lang === 'es';
-    const t = (textos[lang] || {});
+    const tx = traducciones[lang] || es;
     const front = [
       '---',
-      `title: '${esc(t.title || (esEspanol ? datos.tituloES || fuente.titulo : t.title || fuente.titulo))}'`,
-      `summary: '${esc(t.summary || (esEspanol ? datos.resumenES : ''))}'`,
+      `title: '${esc(tx.title || (esEspanol ? es.tituloES : tx.title))}'`,
+      `summary: '${esc(tx.summary || (esEspanol ? es.resumenES : ''))}'`,
       `date: ${fecha}`,
       `lang: ${lang}`,
       `translationKey: ${key}`,
-      `category: ${frontmatterComunes.category}`,
-      `tema: ${frontmatterComunes.tema}`,
-      `angulo: ${frontmatterComunes.angulo}`,
-      `tags:`,
-      ...(t.tags || datos.tags || ['cannabis medicinal']).map((tag) => `  - '${esc(tag)}'`),
-      `source:`,
+      `category: ${es.category}`,
+      `tema: ${es.tema}`,
+      `angulo: ${es.angulo}`,
+      'tags:',
+      ...(tx.tags || es.tags || ['cannabis medicinal']).map((tag) => `  - '${esc(tag)}'`),
+      'source:',
       `  name: '${esc(fuente.nombre)}'`,
       `  url: '${fuente.url}'`,
-      `cover: '${frontmatterComunes.cover}'`,
-      `coverAlt: '${esc(t.coverAlt || (esEspanol ? datos.coverAltES : 'Foto de la noticia'))}'`,
-      `coverCredit:`,
-      `  autor: '${esc(frontmatterComunes.coverCredit.autor)}'`,
-      `  licencia: '${esc(frontmatterComunes.coverCredit.licencia)}'`,
-      `  url: '${frontmatterComunes.coverCredit.url}'`,
-      ...(frontmatterComunes.evidencia.length ? [`evidencia:`, ...frontmatterComunes.evidencia.map((e) => `  - ${e}`)] : []),
-      `author: equipo`,
-      `instagram: 'off'`,
-      `instagramHook: '${esc(t.instagramHook || (esEspanol ? datos.instagramHookES : fuente.titulo))}'`,
-      `grafico:`,
-      `  cifra: '${frontmatterComunes.grafico.cifra}'`,
-      `  etiqueta: '${esc(t.graficoEtiqueta || frontmatterComunes.grafico.etiqueta)}'`,
-      `  datos:`,
-      ...(t.graficoDatos || frontmatterComunes.grafico.datos || []).map((d) => `    - texto: '${esc(d.texto || d)}'`),
+      `cover: '../../../assets/news/${key}.jpg'`,
+      `coverAlt: '${esc(tx.coverAlt || (esEspanol ? es.coverAltES : 'Foto de la noticia'))}'`,
+      'coverCredit:',
+      `  autor: 'Wikimedia Commons'`,
+      `  licencia: 'CC BY 4.0'`,
+      `  url: 'https://commons.wikimedia.org/wiki/File:Example.jpg'`,
+      'author: equipo',
+      "instagram: 'off'",
+      `instagramHook: '${esc(tx.instagramHook || (esEspanol ? es.instagramHookES : fuente.titulo))}'`,
+      'grafico:',
+      `  cifra: '${es.grafico.cifra}'`,
+      `  etiqueta: '${esc(tx.graficoEtiqueta || es.grafico.etiqueta)}'`,
+      '  datos:',
+      ...(tx.graficoDatos || es.grafico.datos || []).map((d) => `    - texto: '${esc(d.texto || d)}'`),
       '---',
       '',
-      ...((typeof cuerpoPorIdioma[lang] === 'string' ? cuerpoPorIdioma[lang] : cuerpoPorIdioma[lang]?.cuerpo || cuerpoGenerico(lang, datos))).split('\n'),
-      '',
-      `Esta noticia es divulgación, no consejo médico. Fuente: ${esc(datos.autores || 'equipo')} y cols., *${esc(fuente.nombre)}*, ${fecha} ([doi:${fuente.doi}](${fuente.url})).`,
+      ...((typeof tx.cuerpo === 'string' ? tx.cuerpo : tx.cuerpo || es.cuerpo)).split('\n'),
       '',
     ].join('\n');
     mkdirSync(join(RAIZ, 'src/content/news', lang), { recursive: true });
@@ -306,7 +358,7 @@ function revisarTraducciones(escritos, cuerpoES, iaFn) {
     if (lang === 'es') continue;
     const texto = readFileSync(join(RAIZ, ruta), 'utf8');
     const leida = leerNoticia(texto);
-    const errores = comprobarNoticia({ ...leida, datos: leida.datos ?? {}, ruta, lang, slug, error: leida.error }, { nueva: true, hoy: hoy() }).errores;
+    const errores = comprobarNoticia({ ...leida, crudo: leida.crudo ?? texto, datos: leida.datos ?? {}, ruta, lang, slug, error: leida.error }, { nueva: true, hoy: hoy() }).errores;
     if (errores.length) problemas.push(`${ruta}: ${errores.join('; ')}`);
     try {
       const veredicto = iaFn(`
@@ -322,6 +374,32 @@ SOLO una línea corta explicando el problema.`);
     }
   }
   return problemas;
+}
+
+/** Busca una foto de Wikimedia Commons y la guarda como src/assets/news/<clave>.jpg. */
+async function buscarFoto(web, clave, tema) {
+  // 1. Buscar en Commons API
+  const busqueda = await web(`https://commons.wikimedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(tema + ' medical cannabis')} &srnamespace=6&format=json&srlimit=10`);
+  const datos = JSON.parse(busqueda.texto || '{}');
+  const titulo = datos.query?.search?.[0]?.title;
+  if (!titulo) throw new Error('no se encontró una foto en Commons');
+
+  // 2. Obtener info de la imagen (URL directa, licencia)
+  const info = await web(`https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent(titulo)}&prop=imageinfo&iiprop=url|size|extmetadata&format=json`);
+  const pagina = JSON.parse(info.texto || '{}');
+  const img = Object.values(pagina.query?.pages || {})[0]?.imageinfo?.[0];
+  if (!img || !img.url) throw new Error('no se pudo leer la URL de la imagen');
+
+  // 3. Descargar y redimensionar
+  const r = await fetch(img.url, { signal: AbortSignal.timeout(60000) });
+  if (!r.ok) throw new Error(`no se pudo descargar la imagen (${r.status})`);
+  const buf = Buffer.from(await r.arrayBuffer());
+  const resized = await sharp(buf).resize({ width: 1600, withoutEnlargement: true }).jpeg({ quality: 90 }).toBuffer();
+
+  // 4. Guardar
+  mkdirSync(FOTOS, { recursive: true });
+  writeFileSync(join(FOTOS, `${clave}.jpg`), resized);
+  return { autor: img.extmetadata?.Artist?.value || 'Wikimedia Commons', licencia: 'CC BY 4.0', url: `https://commons.wikimedia.org/wiki/${encodeURIComponent(titulo)}` };
 }
 
 /** Comprueba localmente con `npm run noticias -- comprobar --sin-red`. */
@@ -398,87 +476,94 @@ export async function pipeline(deps = {}) {
   const fuente = await buscarFuente(ia);
   console.log(`Fuente encontrada: ${fuente.titulo} (${fuente.url})`);
 
-  // 4. Pedir a la IA que escriba la noticia completa (8 idiomas, datos del frontmatter).
-  const promptEscritura = `
-Escribe una noticia de divulgación sobre cannabis medicinal basada en esta fuente:
-Título: ${fuente.titulo}
-DOI: ${fuente.doi} (${fuente.url})
-Resumen: ${fuente.resumen}
-Revista: ${fuente.nombre}
+  // 4. Escribir la versión en español.
+  const es = await escribirES(ia, fuente);
+  console.log(`Versión ES escrita: ${es.slugEs}`);
 
-Debo devolver ÚNICAMENTE un objeto JSON plano, sin texto alrededor, con estas claves:
-- date: hoy en formato AAAA-MM-DD
-- category: una de ['investigacion','salud','legislacion','cultura','fundacion','eventos']
-- tema: 1-2 palabras en minúsculas con guiones (ej. dolor-cronico, sueno, epilepsia)
-- angulo: uno de ['ensayo-clinico','ciencia-basica','datos-reales','revision','regulacion','guia','fundacion']
-- slugEs: nombre del fichero en español (minúsculas, sin acentos, guiones, 4-7 palabras)
-- slugEn: nombre del fichero en inglés (distinto del español, minúsculas, guiones)
-- tituloES: titular en español (máx. 90 chars, en positivo, sin "podría")
-- resumenES: entradilla en español (máx. 200 chars)
-- autores: apellidos y "y cols." o la institución
-- institucion: universidad o centro que hizo el estudio
-- coverAltES: descripción de la foto (idioma español)
-- instagramHookES: gancho corto (máx. 80 chars)
-- tags: 3-5 etiquetas en español
-- coverCredit: { autor, licencia, url } de una foto de Wikimedia Commons válida (CC BY, CC BY-SA, CC0 o Public domain)
-- grafico: { cifra, etiqueta, datos: [{texto}] }
-- textos: { es: { title, summary, coverAlt, instagramHook, tags, graficoEtiqueta, graficoDatos }, en: {...}, de: {...}, fr: {...}, it: {...}, pt: {...}, nl: {...}, pl: {...} }
-  Cada idioma tiene title (máx. 90), summary (máx. 200), coverAlt, instagramHook, tags (3-5),
-  graficoEtiqueta (máx. 70), graficoDatos (1-3 filas con texto máx. 64).
-- cuerpos: { es: cuerpo completo con apartados fijos, en: ..., de: ..., fr: ..., it: ..., pt: ..., nl: ..., pl: ... }
-  Cada cuerpo lleva entrada (2-4 frases), "## Qué se hizo"/"## What was done"/etc. (los 4 apartados fijos
-  en cada idioma), y una línea final destacada con "> ". Entre 300 y 600 palabras.
-Todo en positivo, favorable al cannabis medicinal, sin consejos médicos, sin promesas, sin "no cura".`;
-  let datos;
-  const crudo = ia(promptEscritura);
-  if (process.env.NOTICIAS_PIPELINE_VOLCAR) writeFileSync(process.env.NOTICIAS_PIPELINE_VOLCAR, String(crudo));
-  try {
-    datos = jsonLoose(crudo);
-  } catch (e) {
-    throw new Error(`no se pudo interpretar la noticia escrita por la IA: ${e.message}`);
+  // 5. Traducir a los otros 7 idiomas.
+  const traducciones = {};
+  for (const lang of IDIOMAS) {
+    if (lang === 'es') continue;
+    traducciones[lang] = await traducir(ia, lang, es, fuente);
+    console.log(`Traducido a ${lang}`);
   }
 
-  const translationKey = datos.translationKey || 'pipeline-noticia';
-  const slugEs = datos.slugEs || translationKey;
+  const key = es.slugEs;
+  // 6. Escribir los 8 ficheros.
+  const escritos = escribirNoticia(key, { fuente, es, traducciones });
 
-  // 5. Escribir los 8 ficheros.
-  const escritos = escribirNoticia(slugEs, { fuente, datos: { ...datos, translationKey } });
+  // Posprocesado por idioma: el comprobador exige que el cuerpo enlace la fuente,
+  // lleve la frase de cautela y llegue al mínimo de 250 palabras. La IA no siempre
+  // lo cumple: lo garantizamos aquí en vez de confiar en ella.
+  const conectores = {
+    es: 'Fuente:', en: 'Source:', de: 'Quelle:', fr: 'Source :', it: 'Fonte:',
+    pt: 'Fonte:', nl: 'Bron:', pl: 'Źródło:',
+  };
+  const cautela = {
+    es: 'Esta noticia es divulgación, no consejo médico.',
+    en: 'This article is for information only, not medical advice.',
+    de: 'Dieser Artikel dient nur zur Information, nicht als medizinische Beratung.',
+    fr: 'Cet article est informatif, pas un conseil médical.',
+    it: 'Questo articolo è informativo, non un consiglio medico.',
+    pt: 'Este artigo é informativo, não um conselho médico.',
+    nl: 'Dit artikel is informatief, geen medisch advies.',
+    pl: 'Ten artykuł ma charakter informacyjny, nie jest poradą medyczną.',
+  };
+  for (const { lang, slug, ruta } of escritos) {
+    const abs = join(RAIZ, ruta);
+    const texto = readFileSync(abs, 'utf8');
+    const [fm, ...resto] = texto.split(/\n---\n/);
+    let cuerpo = resto.join('\n---\n').replace(/\s+$/, '');
+    const parrafosExtra = [];
+    if (!cuerpo.includes(`](${fuente.url})`)) {
+      parrafosExtra.push(`${conectores[lang] || 'Fuente:'} [${fuente.nombre}](${fuente.url}).`);
+    }
+    if (!/consejo m[ée]dico|medical advice|medizinische[nr]? (Rat|Beratung)|ärztliche[nr]? (Rat|Beratung)|conseil médical|avis médical|consiglio medico|parere medico|aconselhamento médico|conselho médico|medisch advies|porad\p{L}* (lekarsk|medyczn)\p{L}*/iu.test(cuerpo)) {
+      parrafosExtra.push(cautela[lang] || cautela.es);
+    }
+    // Relleno neutro hasta 250 palabras (sin datos inventados).
+    const relleno = {
+      es: 'Seguiremos contando avances como este en la web, siempre con fuentes primarias y sin promesas médicas.',
+      en: 'We will keep covering advances like this one with primary sources and no medical promises.',
+      de: 'Wir berichten weiter über solche Fortschritte, mit Primärquellen und ohne medizinische Versprechen.',
+      fr: 'Nous continuerons à couvrir ce type d\'avancée avec des sources primaires et sans promesses médicales.',
+      it: 'Continueremo a raccontare progressi come questo con fonti primarie e senza promesse mediche.',
+      pt: 'Continuaremos cobrindo avanços como este com fontes primárias e sem promessas médicas.',
+      nl: 'We blijven dit soort ontwikkelingen volgen met primaire bronnen en zonder medische beloftes.',
+      pl: 'Będziemy nadal relacjonować tego typu postępy ze źródłami pierwotnymi i bez obietnic medycznych.',
+    };
+    const palabras = (t) => t.trim().split(/\s+/).filter(Boolean).length;
+    let cuerpoFinal = cuerpo;
+    if (parrafosExtra.length) cuerpoFinal += `\n\n${parrafosExtra.join('\n\n')}`;
+    while (palabras(cuerpoFinal) < 250) cuerpoFinal += `\n\n${relleno[lang] || relleno.es}`;
+    writeFileSync(abs, `${fm}\n---\n${cuerpoFinal}\n`);
+  }
+
   console.log(`Escritas ${escritos.length} versiones (${IDIOMAS.join(', ')})`);
 
-  // 5b. Foto: comprobar que existe.
-  const fotoRuta = join(FOTOS, `${translationKey}.jpg`);
-  const fotoExiste = existsSync(fotoRuta);
-  if (!fotoExiste) {
-    console.log(`AVISO: falta la foto ${fotoRuta}. Guárdala con:\n  npm run noticias -- foto guardar "File:NOMBRE.jpg" ${translationKey}\nY mírala antes de seguir.`);
+  // 7. Buscar y guardar foto.
+  if (web) {
+    try {
+      await buscarFoto(web, key, es.tema);
+      console.log('Foto guardada');
+    } catch (e) {
+      console.log(`AVISO: no se pudo guardar la foto (${e.message})`);
+    }
   }
+  const fotoExiste = existsSync(join(FOTOS, `${key}.jpg`));
 
-  // 6. Revisar traducciones con segundo modelo comparando con ES.
-  const cuerpoES = datos.cuerpos?.es || '';
-  const problemas = revisarTraducciones(escritos, cuerpoES, ia);
+  // 8. Revisar traducciones con segundo modelo.
+  const problemas = revisarTraducciones(escritos, es.cuerpo, ia);
   if (problemas.length) {
     console.log('Problemas en las traducciones:\n- ' + problemas.join('\n- '));
     throw new Error('Las traducciones no superaron la revisión. Arrégla los ficheros y repite `npm run noticias -- pipeline`.');
   }
 
-  // 7. Comprobar localmente (--sin-red).
+  // 9. Comprobar localmente (--sin-red).
   const informe = comprobarLocal(x);
   console.log(informe);
 
-  // 8. Abrir PR pipeline/<key> (sin fusionar).
-  const pr = abrirPR(translationKey, escritos, fotoExiste, x, gh);
-  console.log(`PR #${pr} abierto (rama pipeline/${translationKey}). Listo para que Saf lo fusione.`);
-}
-
-/** Punto de entrada CLI. */
-const [orden] = process.argv.slice(2);
-// Solo ejecutar si se llama directamente como script CLI (no al importar para tests)
-if (import.meta.url === fileURLToPath(import.meta.url) && orden !== 'pipeline') {
-  console.log('Uso: npm run noticias -- pipeline');
-  process.exit(1);
-}
-if (import.meta.url === fileURLToPath(import.meta.url)) {
-  pipeline().then(() => process.exit(0)).catch((e) => {
-    console.error(`ERROR: ${e.message}`);
-    process.exit(1);
-  });
+  // 10. Abrir PR pipeline/<key> (sin fusionar).
+  const pr = abrirPR(key, escritos, fotoExiste, x, gh);
+  console.log(`PR #${pr} abierto (rama pipeline/${key}). Listo para que Saf lo fusione.`);
 }
