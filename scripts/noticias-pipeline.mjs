@@ -134,12 +134,7 @@ Devuelve ÚNICAMENTE un objeto JSON plano, sin texto alrededor, con estas claves
 El estudio NO debe tratar de: daño hepático, psicosis, adicción, intoxicación, accidentes,
 menores, embarazo ni cáncer como solución. Debe ser un avance prometedor contado en positivo.
 No inventes el DOI: solo uno que exista y puedas citar como https://doi.org/<doi>.`;
-  let propuesta;
-  try {
-    propuesta = JSON.parse(iaFn(prompt));
-  } catch (e) {
-    throw new Error(`no se pudo interpretar la propuesta de fuente de la IA: ${e.message}`);
-  }
+  const propuesta = jsonLoose(iaFn(prompt));
   const doi = String(propuesta.doi ?? '').replace(/^10\./, '');
   const url = `https://doi.org/10.${doi}`;
   if (usadas.has(url)) throw new Error(`la fuente ${url} ya se usó recientemente: busca otra`);
@@ -156,6 +151,17 @@ No inventes el DOI: solo uno que exista y puedas citar como https://doi.org/<doi
 
 function esc(s) {
   return String(s ?? '').replace(/'/g, "''");
+}
+
+/** Extrae el primer bloque {…} de una respuesta de IA que puede llevar texto de más. */
+function jsonLoose(texto) {
+  const m = String(texto).match(/\{[\s\S]*\}/);
+  if (!m) throw new Error(`no se encontró un objeto JSON en la respuesta de la IA: ${String(texto).slice(0, 300)}`);
+  try {
+    return JSON.parse(m[0]);
+  } catch (e) {
+    throw new Error(`JSON inválido en la respuesta de la IA: ${e.message}`);
+  }
 }
 
 function cuerpoGenericoES(datos) {
