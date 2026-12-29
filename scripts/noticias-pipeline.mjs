@@ -49,15 +49,19 @@ function ghReal(...args) {
   return { ok: r.status === 0, out: `${r.stdout ?? ''}${r.stderr ?? ''}${r.error ? `\n${r.error.message}` : ''}` };
 }
 
-/** Pide algo a la IA por la pasarela propia: devuelve el texto (string). */
+/** Pide algo a la IA por la pasarela propia: devuelve el texto (string). Reintenta 3 veces ante fallos transitorios (429, etc.). */
 function iaReal(texto) {
-  const r = spawnSync('ia', ['preguntar', 'auto', texto], {
-    cwd: RAIZ, encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024, timeout: 6 * 60 * 1000,
-  });
-  const out = `${r.stdout ?? ''}${r.stderr ?? ''}`.trim();
-  if (r.status !== 0) throw new Error(`ia falló (${r.status}): ${out.slice(0, 500)}`);
-  return out;
+  for (let intento = 1; ; intento += 1) {
+    const r = spawnSync('ia', ['preguntar', 'auto', texto], {
+      cwd: RAIZ, encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024, timeout: 6 * 60 * 1000,
+    });
+    const out = `${r.stdout ?? ''}${r.stderr ?? ''}`.trim();
+    if (r.status === 0) return out;
+    if (intento === 3) throw new Error(`ia falló tras 3 intentos (${r.status}): ${out.slice(0, 500)}`);
+    console.log(`AVISO: ia falló (${r.status}), reintento ${intento + 1}/3…`);
+    spawnSync('sleep', ['5']);
+  }
 }
 
 /** Ejecuta una orden en el repo sin lanzar: `{ ok, out }`. */
