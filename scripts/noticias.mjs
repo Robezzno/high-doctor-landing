@@ -385,6 +385,17 @@ try {
   else if (orden === 'comprobar-produccion') await comprobarProduccion(resto);
   else if (orden === 'foto') await foto(resto);
   else if (orden === 'publicar') await publicarNoticia(resto);
+  else if (orden === 'pipeline') await pipeline({
+    x,
+    web: async (url) => {
+      try {
+        const r = await fetch(url, { headers: { 'user-agent': UA }, redirect: 'follow', signal: AbortSignal.timeout(20000) });
+        return { status: r.status, texto: await r.text() };
+      } catch (e) {
+        return { status: 0, texto: String(e.message) };
+      }
+    },
+  });
   else {
     console.log('Uso: npm run noticias -- lista [--fuente <url>] | comprobar [--sin-red] [--todas] [--base <rama>] | comprobar-produccion <translationKey> | foto buscar "…" | foto guardar "File:…" <translationKey> | publicar <translationKey>');
     process.exit(1);
