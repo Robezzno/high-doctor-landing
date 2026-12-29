@@ -11,20 +11,14 @@ const { pipeline } = await import('./noticias-pipeline.mjs');
 
 // Mock de fetch para validarFuente y validarDoi (no hay red real en tests)
 vi.stubGlobal('fetch', vi.fn((url) => {
-  if (url.includes('doi.org/api/handles/')) {
-    // validarDoi
+  if (url.includes('doi.org/10.')) {
+    // validarDoi y validarFuente (URL de DOI directa)
     return Promise.resolve({
       ok: true,
-      json: () => Promise.resolve({ responseCode: 1 })
-    } as Response);
-  }
-  if (url.includes('doi.org/10.')) {
-    // validarFuente (URL directa)
-    return Promise.resolve({
       status: 200
     } as Response);
   }
-  return Promise.resolve({ status: 404 } as Response);
+  return Promise.resolve({ ok: false, status: 404 } as Response);
 }));
 
 // Mock de dependencias (x es una función)
