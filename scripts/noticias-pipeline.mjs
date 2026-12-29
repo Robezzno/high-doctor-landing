@@ -392,8 +392,17 @@ export async function pipeline(deps = {}) {
     return;
   }
 
-  // 3. Buscar fuente nueva.
-  const fuente = await buscarFuente(ia);
+  // 3. Buscar fuente nueva (la IA alucina DOIs; reintentamos hasta encontrar uno real).
+  let fuente;
+  for (let intento = 0; intento < 5; intento++) {
+    try {
+      fuente = await buscarFuente(ia);
+      break;
+    } catch (e) {
+      console.log(`  intento ${intento + 1}/5: ${e.message}`);
+      if (intento === 4) throw e;
+    }
+  }
   console.log(`Fuente encontrada: ${fuente.titulo} (${fuente.url})`);
 
   // 4. Pedir a la IA que escriba la noticia completa (8 idiomas, datos del frontmatter).
