@@ -58,6 +58,11 @@ function noticia(cambios: (front: string) => string = (f) => f, cuerpo = CUERPO,
   return { lang, slug, nueva: true, ...leida };
 }
 
+function noticiaF(front: string, cuerpo: string, lang = 'es', slug = 'test-ley') {
+  const leida = leerNoticia(`---\n${front}\n---\n\n${cuerpo}`);
+  return { lang, slug, nueva: true, ...leida };
+}
+
 const errores = (n: ReturnType<typeof noticia>) => comprobarNoticia(n, { nueva: true, hoy: '2026-11-28' }).errores;
 
 describe('comprobar una noticia', () => {
@@ -352,5 +357,41 @@ describe('publicar una noticia de un tirón', () => {
     await expect(publicar({ ...base, noticias, existe: () => false })).rejects.toThrow(/falta la foto/);
     await expect(publicar({ ...base, noticias, key: 'Con Mayúsculas' })).rejects.toThrow(/falta el translationKey/);
     await expect(publicar({ ...base, noticias: [...noticias, { lang: 'es', slug: 'rota', ruta: 'src/content/news/es/rota.md', error: 'YAML inválido: x', datos: {} }] })).rejects.toThrow(/rota\.md no se puede leer \(YAML inválido/);
+  });
+});
+
+describe('nuevas reglas de contenido', () => {
+  const FUENTE = 'https://doi.org/10.1000/ejemplo';
+
+  // 2026-11-28 es sábado: la misma fecha y fuente que usa el FRONT principal.
+  const CUERPO_LEY = `El proyecto de ley se debate en comisión.\n\n## Qué se hizo\n\n${'Se presentó un proyecto para regular el cannabis medicinal. '.repeat(14)}\n\n## Qué descubrió\n\n${'La comisión estudió el texto. '.repeat(14)}\n\n## Cómo leerlo\n\n${'La comisión estudió el acceso. '.repeat(10)}\n\n> Una frase destacada.\n\n## Por qué nos parece relevante\n\n${'Importa para el acceso. '.repeat(8)}\n\nEsta noticia es divulgación, no consejo médico. Fuente: [Asamblea Nacional](${FUENTE}).`;
+
+  const erroresConHoy = (n: ReturnType<typeof noticia>, hoy: string) => comprobarNoticia(n, { nueva: true, hoy }).errores;
+
+  it('rechaza palabras en inglés sueltas en español', () => {
+    const n = noticia((f) => f.replace('El CBD alivia el dolor', 'La comisión estudia la reforma'), CUERPO_LEY.replace('comisión.', 'Podrían cultivate plantas. Los años showed avances.'), 'es', 'test-ley');
+    expect(erroresConHoy(n, '2026-11-28').join()).toMatch(/cultivate/);
+  });
+
+  it('rechaza source.url de dominio de prensa', () => {
+    const front = `title: 'La comisión estudia la reforma'\nsummary: 'La comisión estudia la reforma del cannabis medicinal.'\ndate: 2026-11-28\nlang: es\ntranslationKey: test-ley\ncategory: legislacion\ntema: cannabis-medicinal\nangulo: regulacion\nsource:\n  name: 'Prensa'\n  url: 'https://www.koreajoongangdaily.com/bill'\ncover: '../../../assets/news/test-ley.jpg'\ncoverAlt: 'Edificio del Parlamento'\ncoverCredit:\n  autor: 'Autor'\n  licencia: 'CC BY 4.0'\n  url: 'https://commons.wikimedia.org/wiki/File:Ejemplo.jpg'\nauthor: bot\ninstagram: 'off'\ninstagramHook: 'Ley de cannabis'\ngrafico:\n  cifra: '1'\n  etiqueta: 'proyecto de ley'\n  datos:\n    - texto: 'un proyecto'`;
+    const n = noticiaF(front, CUERPO_LEY.replace(FUENTE, 'https://www.koreajoongangdaily.com/bill'), 'es', 'test-ley');
+    expect(erroresConHoy(n, '2026-11-28').join()).toMatch(/dominio de prensa/);
+  });
+
+  it('rechaza sumario que dice aprobado pero el cuerpo solo menciona comisión', () => {
+    const n = noticia((f) => f.replace('El CBD alivia el dolor', 'La comisión estudia la reforma').replace(/summary: .*/, "summary: 'El Parlamento aprueba la reforma del cannabis medicinal.'").replace('category: salud', 'category: legislacion'), CUERPO_LEY, 'es', 'test-ley');
+    expect(erroresConHoy(n, '2026-11-28').join()).toMatch(/sumario dice que aprobó/);
+  });
+
+  it('rechaza día de la semana que no cuadra con la fecha (2026-11-28 es sábado)', () => {
+    const n = noticia((f) => f.replace('El CBD alivia el dolor', 'La comisión estudia la reforma'), CUERPO_LEY.replace('comisión.', 'El martes se debate en comisión.'), 'es', 'test-ley');
+    expect(erroresConHoy(n, '2026-11-28').join()).toMatch(/martes/);
+  });
+
+  it('pasa una noticia corregida (sin inglés, fuente oficial, sumario acorde, día correcto)', () => {
+    const cuerpoOk = CUERPO_LEY.replace('comisión.', 'El sábado se debate en comisión.');
+    const n = noticia((f) => f.replace('El CBD alivia el dolor', 'La comisión estudia la reforma').replace(/summary: .*/, "summary: 'La comisión estudia la reforma del cannabis medicinal.'"), cuerpoOk, 'es', 'test-ley');
+    expect(erroresConHoy(n, '2026-11-28')).toEqual([]);
   });
 });
