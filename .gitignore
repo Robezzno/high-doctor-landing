@@ -21,3 +21,5 @@ e2e/.artifacts/
 
 # Estado local del agente High Doctor (no es del sitio público)
 estado/metricas.md
+__pycache__/
+*.pyc
