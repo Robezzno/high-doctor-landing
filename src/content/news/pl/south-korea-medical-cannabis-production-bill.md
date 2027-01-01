@@ -1,7 +1,7 @@
 ---
 title: 'Korea Południowa: komisja zatwierdza uprawę konopi na potrzeby krajowych leków'
 summary: 'Komisja Zgromadzenia Narodowego zatwierdziła 21 grudnia reformę uprawy konopi i krajowych leków na rzadkie choroby; ostateczne głosowanie w zgromadzeniu jest jeszcze potrzebne.'
-date: 2026-12-28
+date: 2027-01-01
 lang: pl
 translationKey: south-korea-medical-cannabis-production-bill
 author: equipo
@@ -32,13 +32,13 @@ grafico:
     - texto: 'Końcowe głosowanie plenarne jeszcze przed nami'
 ---
 
-**Zgromadzenie Narodowe Korei Południowej** podjęło ważny krok w kierunku dostępu do leków na bazie konopi: jego komisja ds. ustawodawstwa i sprawiedliwości zatwierdziła w poniedziałek, 21 grudnia 2026 roku, zmianę Ustawy o kontroli środków odurzających, która umożliwiałaby regulowaną uprawę konopi i krajową produkcję leków kanabinoidalnych na rzadkie choroby.
+**Zgromadzenie Narodowe Korei Południowej** podjęło ważny krok w kierunku dostępu do leków na bazie konopi: jego komisja ds. ustawodawstwa i sprawiedliwości zatwierdziła 21 grudnia 2026 roku, zmianę Ustawy o kontroli środków odurzających, która umożliwiałaby regulowaną uprawę konopi i krajową produkcję leków kanabinoidalnych na rzadkie choroby.
 
 ## Co zrobiono
 
 - **Co zatwierdzono:** zmianę Ustawy o kontroli środków odurzających, która umożliwia regulowaną uprawę konopi do celów medycznych i krajową produkcję leków kanabinoidalnych
 - **Gdzie:** komisja ds. ustawodawstwa i sprawiedliwości Zgromadzenia Narodowego Korei Południowej
-- **Kiedy:** poniedziałek, 21 grudnia 2026 roku
+- **Kiedy:** 21 grudnia 2026 roku
 - **Co jeszcze jest potrzebne:** ostateczne głosowanie w plenarnym posiedzeniu Zgromadzenia Narodowego
 
 ## Co wykazano

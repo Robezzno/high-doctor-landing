@@ -1,7 +1,7 @@
 ---
 title: 'Corea del Sud: commissione approva coltivazione di cannabis per medicinali nazionali'
 summary: "La commissione dell'Assemblea Nazionale ha approvato il 21-dic una riforma per la cannabis terapeutica e i medicinali nazionali contro malattie rare; voto finale in attesa."
-date: 2026-12-28
+date: 2027-01-01
 lang: it
 translationKey: south-korea-medical-cannabis-production-bill
 author: equipo

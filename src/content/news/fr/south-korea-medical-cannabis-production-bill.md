@@ -1,7 +1,7 @@
 ---
 title: 'Corée du Sud : la commission approuve le cannabis pour médicaments nationaux'
 summary: "La commission de l'Assemblée nationale a approuvé le 21-déc une réforme pour le cannabis médical et médicaments nationaux contre maladies rares; le vote plénière est à venir."
-date: 2026-12-28
+date: 2027-01-01
 lang: fr
 translationKey: south-korea-medical-cannabis-production-bill
 author: equipo
@@ -32,13 +32,13 @@ grafico:
     - texto: 'Vote final en plénière encore à venir'
 ---
 
-L'**Assemblée nationale de Corée du Sud** a fait un pas important vers l'accès aux médicaments à base de cannabis : sa commission de législation et de justice a approuvé le lundi 21 décembre 2026 une réforme de la Loi sur le contrôle des stupéfiants qui permettrait le développement régulé de cannabis et la production nationale de médicaments cannabinoïdes pour maladies rares.
+L'**Assemblée nationale de Corée du Sud** a fait un pas important vers l'accès aux médicaments à base de cannabis : sa commission de législation et de justice a approuvé le 21 décembre 2026 une réforme de la Loi sur le contrôle des stupéfiants qui permettrait le développement régulé de cannabis et la production nationale de médicaments cannabinoïdes pour maladies rares.
 
 ## Ce qui a été fait
 
 - **Ce qui a été approuvé :** une réforme de la Loi sur le contrôle des stupéfiants permettant le développement régulé de cannabis à usage médical et la production nationale de médicaments cannabinoïdes
 - **Où :** commission de législation et de justice de l'Assemblée nationale de Corée du Sud
-- **Quand :** lundi 21 décembre 2026
+- **Quand :** 21 décembre 2026
 - **Ce qui reste :** le vote final en séance plénière
 
 ## Ce qui a été découvert

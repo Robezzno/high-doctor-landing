@@ -1,7 +1,7 @@
 ---
 title: 'Coreia do Sul: comissão aprova cultivo de cannabis para medicamentos nacionais'
 summary: 'A comissão da Assembleia Nacional aprovou em 21 de dezembro reforma para cultivo de cannabis e medicamentos nacionais para doenças raras; votação plenária ainda necessária.'
-date: 2026-12-28
+date: 2027-01-01
 lang: pt
 translationKey: south-korea-medical-cannabis-production-bill
 author: equipo
@@ -32,13 +32,13 @@ grafico:
     - texto: 'Votação final em plenário ainda pendente'
 ---
 
-A **Assembleia Nacional da Coreia do Sul** deu um passo importante em direção ao acesso a medicamentos de cannabis: a sua comissão de legislação e justiça aprovou na segunda-feira, 21 de dezembro de 2026, uma reforma da Lei de Controle de Entorpecentes que permitiria o cultivo regulado de cannabis e a produção nacional de medicamentos canabinoides para doenças raras.
+A **Assembleia Nacional da Coreia do Sul** deu um passo importante em direção ao acesso a medicamentos de cannabis: a sua comissão de legislação e justiça aprovou em 21 de dezembro de 2026, uma reforma da Lei de Controle de Entorpecentes que permitiria o cultivo regulado de cannabis e a produção nacional de medicamentos canabinoides para doenças raras.
 
 ## O que foi feito
 
 - **O que foi aprovado:** uma reforma da Lei de Controle de Entorpecentes que permite o cultivo regulado de cannabis para uso médico e a produção nacional de medicamentos canabinoides
 - **Onde:** comissão de legislação e justiça da Assembleia Nacional da Coreia do Sul
-- **Quando:** segunda-feira, 21 de dezembro de 2026
+- **Quando:** 21 de dezembro de 2026
 - **O que falta:** a votação final em plenário
 
 ## O que se encontrou

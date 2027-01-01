@@ -1,7 +1,7 @@
 ---
 title: 'Südkorea: Ausschuss billigt Cannabis-Anbau für nationale Medikamente'
 summary: 'Der Ausschuss der Nationalversammlung billigte am 21. Dez. eine Reform für medizinisches Cannabis und nationale Medikamente gegen seltene Krankheiten; die Plenarabstimmung steht noch aus.'
-date: 2026-12-28
+date: 2027-01-01
 lang: de
 translationKey: south-korea-medical-cannabis-production-bill
 author: equipo
@@ -32,13 +32,13 @@ grafico:
     - texto: 'Endgültige Plenarabstimmung noch ausstehend'
 ---
 
-Die **Nationalversammlung Südkoreas** hat einen wichtigen Schritt in Richtung Zugang zu Cannabis-Medikamenten gemacht: Ihr Ausschuss für Gesetzgebung und Justiz billigte am Montag, dem 21. Dezember 2026, eine Änderung des Betäubungsmittelkontrollgesetzes, die den regulierten Cannabis-Anbau und die inländische Herstellung von Cannabinoid-Medikamenten für seltene Krankheiten ermöglichen würde.
+Die **Nationalversammlung Südkoreas** hat einen wichtigen Schritt in Richtung Zugang zu Cannabis-Medikamenten gemacht: Ihr Ausschuss für Gesetzgebung und Justiz billigte am 21. Dezember 2026, eine Änderung des Betäubungsmittelkontrollgesetzes, die den regulierten Cannabis-Anbau und die inländische Herstellung von Cannabinoid-Medikamenten für seltene Krankheiten ermöglichen würde.
 
 ## Was gemacht wurde
 
 - **Was gebilligt wurde:** eine Änderung des Betäubungsmittelkontrollgesetzes, die den regulierten Cannabis-Anbau für medizinische Zwecke und die inländische Produktion von Cannabinoid-Medikamenten ermöglicht
 - **Wo:** Ausschuss für Gesetzgebung und Justiz der Nationalversammlung Südkoreas
-- **Wann:** Montag, 21. Dezember 2026
+- **Wann:** 21. Dezember 2026
 - **Was noch fehlt:** die endgültige Abstimmung im Plenum der Nationalversammlung
 
 ## Was herauskam

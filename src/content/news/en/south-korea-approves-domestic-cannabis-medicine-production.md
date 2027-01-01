@@ -1,7 +1,7 @@
 ---
 title: 'South Korea committee approves cannabis cultivation for domestic medicines'
 summary: 'The National Assembly committee approved on 21-Dec a reform for medical cannabis and national medicines for rare diseases; plenary vote still pending.'
-date: 2026-12-28
+date: 2027-01-01
 lang: en
 translationKey: south-korea-medical-cannabis-production-bill
 author: equipo
@@ -32,13 +32,13 @@ grafico:
     - texto: 'Final plenary vote still required'
 ---
 
-South Korea's **National Assembly** has taken an important step toward cannabis medicine access: its Legislation and Justice Committee approved on Monday, December 21, 2026, an amendment to the Narcotics Control Act that would allow regulated cannabis cultivation and domestic production of cannabinoid medicines for rare diseases.
+South Korea's **National Assembly** has taken an important step toward cannabis medicine access: its Legislation and Justice Committee approved on December 21, 2026, an amendment to the Narcotics Control Act that would allow regulated cannabis cultivation and domestic production of cannabinoid medicines for rare diseases.
 
 ## What was done
 
 - **What was approved:** an amendment to the Narcotics Control Act enabling regulated cannabis cultivation for medical use and domestic production of cannabinoid medicines
 - **Where:** Legislation and Justice Committee of the National Assembly of South Korea
-- **When:** Monday, December 21, 2026
+- **When:** December 21, 2026
 - **What remains:** final vote in the National Assembly plenary session
 
 ## What it found

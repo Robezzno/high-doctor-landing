@@ -1,7 +1,7 @@
 ---
 title: 'Zuid-Korea: commissie keurt cannabis-teelt goed voor nationale geneesmiddelen'
 summary: 'De commissie van de Nationale Vergadering keurde op 21 dec een hervorming goed voor cannabis-teelt en nationale medicijnen bij zeldzame ziekten; stemming in de plenaire vergadering nog open.'
-date: 2026-12-28
+date: 2027-01-01
 lang: nl
 translationKey: south-korea-medical-cannabis-production-bill
 author: equipo
@@ -32,13 +32,13 @@ grafico:
     - texto: 'Definitieve plenaire stemming nog uitstaand'
 ---
 
-De **Nationale Vergadering van Zuid-Korea** heeft een belangrijke stap gezet richting toegang tot cannabisgeneesmiddelen: de commissie voor wetgeving en justitie keurde op maandag 21 december 2026 een hervorming van de Wet op de controle van verdovende middelen goed die gereguleerde cannabis-teelt en binnenlandse productie van cannabinoïde-geneesmiddelen voor zeldzame ziekten mogelijk zou maken.
+De **Nationale Vergadering van Zuid-Korea** heeft een belangrijke stap gezet richting toegang tot cannabisgeneesmiddelen: de commissie voor wetgeving en justitie keurde op 21 december 2026 een hervorming van de Wet op de controle van verdovende middelen goed die gereguleerde cannabis-teelt en binnenlandse productie van cannabinoïde-geneesmiddelen voor zeldzame ziekten mogelijk zou maken.
 
 ## Wat er is gedaan
 
 - **Wat werd goedgekeurd:** een hervorming van de Wet op de controle van verdovende middelen die gereguleerde cannabis-teelt voor medisch gebruik en binnenlandse productie van cannabinoïde-geneesmiddelen mogelijk maakt
 - **Waar:** commissie voor wetgeving en justitie van de Nationale Vergadering van Zuid-Korea
-- **Wanneer:** maandag 21 december 2026
+- **Wanneer:** 21 december 2026
 - **Wat nog ontbreekt:** de definitieve stemming in de plenaire vergadering
 
 ## Wat het opleverde
